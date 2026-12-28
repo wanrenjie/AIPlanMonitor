@@ -45,6 +45,7 @@ impl Preferences {
 #[serde(tag = "type", rename_all = "camelCase")]
 enum Request {
     Ready,
+    Licenses,
     Sync,
     ConnectGrok,
     LinkGrok,
@@ -135,6 +136,7 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         .build(&event_loop)?;
     let mut context = WebContext::new(Some(data_dir().join("WebView")));
     let html = include_str!("ui/index.html")
+        .replace("<!--VERSION-->", env!("CARGO_PKG_VERSION"))
         .replace("<!--BRAND-->", include_str!("../assets/monitor.svg"))
         .replace("/*STYLE*/", include_str!("ui/style.css"))
         .replace(
@@ -232,6 +234,12 @@ impl App {
         let mut saved = "";
         let mut refresh = true;
         match msg {
+            Message::Request(Request::Licenses) => {
+                send(json!({"licenses": concat!(
+                    include_str!("../LICENSE"), "\n", include_str!("../THIRD-PARTY-NOTICES.txt")
+                )}));
+                return Ok(());
+            }
             Message::Tick => {
                 if self.grok.portal.is_none() {
                     if self.grok.enabled {

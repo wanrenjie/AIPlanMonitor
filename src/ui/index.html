@@ -11,6 +11,7 @@
 <header>
   <div class="brand"><span class="logo" aria-hidden="true"><!--BRAND--></span>AI Monitor</div>
   <div class="tools">
+    <button data-open="guide" data-icon="help" title="使用说明 / User guide"></button>
     <button id="pin" data-icon="pin" title="窗口置顶"></button>
     <button id="theme" data-icon="moon" title="深色模式"></button>
     <button data-open="settings" data-icon="settings" title="设置"></button>
@@ -51,6 +52,40 @@
 <dialog id="modal">
   <div class="dialogHead"><h1 id="title"></h1><button id="close" data-icon="close" title="关闭"></button></div>
   <div class="body">
+    <section id="guide" hidden>
+      <div class="switch" role="group" aria-label="说明语言 / Guide language">
+        <button type="button" data-guide="zh" aria-pressed="true">简体中文</button>
+        <button type="button" data-guide="en" aria-pressed="false" lang="en">English</button>
+      </div>
+      <article id="guide-zh" lang="zh-CN">
+        <h2>从哪里开始？</h2>
+        <p>启动时自动同步。点击右上角「同步」重新查询。点击底部状态可查看每个平台的结果。显示「已跳过」时，先检查是否已安装对应客户端或登录账号。</p>
+        <h2>连接账号</h2>
+        <p>Codex 和 Gemini 分别使用已登录的 Codex CLI 和 Antigravity。GLM 使用 OpenCode 里的智谱 Coding Plan 配置。</p>
+        <p>点击「开启 X 自动刷新」，在 Grok 窗口用 X 登录，等待窗口自动关闭。程序运行时每 15 分钟更新周额度。</p>
+        <p>点击「DeepSeek 密钥」粘贴开放平台密钥，再点「保存并查询余额」。齿轮按钮可配置其他 API。查看本地记录无需额外密钥。</p>
+        <h2>额度和用量如何区分？</h2>
+        <p>点击套餐卡片查看额度来源与重置时间。「上次」表示保留的旧读数，「待更新」表示已到重置时间，请重新同步。</p>
+        <p>日期只筛选用量。选择「全部历史」→「来源」查看各客户端的记录，点击一行查看明细。需要补录时点「记一笔」，也可以在里面导入 CSV。</p>
+        <h2>隐私</h2>
+        <p>本机记录不会自动跨设备合并。请勿分享密钥、登录环境或下方目录中的数据库。</p>
+      </article>
+      <article id="guide-en" lang="en" hidden>
+        <h2>First sync</h2>
+        <p>Sync runs at startup. Click 同步 to refresh. Click the footer for results by provider. 已跳过 means a source was skipped. Check the client installation and sign-in first.</p>
+        <h2>Connect an account</h2>
+        <p>Sign in to the Codex CLI for Codex or Antigravity for Gemini. GLM uses the Zhipu Coding Plan configuration in OpenCode.</p>
+        <p>Select 开启 X 自动刷新, sign in with X in the Grok window and wait for it to close. Weekly quota refreshes every 15 minutes while the app runs.</p>
+        <p>For DeepSeek, select DeepSeek 密钥, paste your API key and click 保存并查询余额. Use the gear for other API keys. Local history needs no extra keys.</p>
+        <h2>Quotas and usage</h2>
+        <p>Click a card for its source and reset time. 上次 marks an earlier reading. 待更新 means the reset time has passed. Click 同步 to refresh.</p>
+        <p>Dates filter usage only. Choose 全部历史 (all history) → 来源 (sources) and click a client for details. Use 记一笔 to add a record or 导入 CSV to import a batch.</p>
+        <h2>Privacy</h2>
+        <p>Local history stays on this device. Keep keys, sign-in profiles and the database in the default folder below private.</p>
+      </article>
+      <code>%LOCALAPPDATA%\AIPlanMonitor</code>
+      <details id="legal"><summary>AI Plan Monitor v<!--VERSION--> · 许可 / Licenses</summary><pre id="licenseText"></pre></details>
+    </section>
     <section id="settings" hidden>
       <p id="keysHelp">新密钥由 Windows 加密保存在本机，留空保留原值。</p>
       <form id="keys" autocomplete="off">

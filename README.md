@@ -4,7 +4,7 @@
 
 一个 Windows 桌面小工具，把 AI 套餐剩余额度、API 余额和本机 Token 用量放在同一个窗口。点击额度卡片查看来源和重置时间，点击图表、模型或客户端查看对应的用量明细。
 
-[English](README.en.md) · [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) · Rust · WebView2 · SQLite
+**[下载 Windows x64 单文件版](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)** · [English user guide](README.en.md) · [版本与校验值](https://github.com/wanrenjie/AIPlanMonitor/releases/latest) · [MITNC-1.0](LICENSE)
 
 | 想查看什么 | 在哪里看 |
 | --- | --- |
@@ -15,7 +15,20 @@
 
 **首次启动前**请了解程序会自动读取受支持客户端的本地用量记录，并使用本机已有的登录状态或配置向对应平台查询额度。详情见下方的数据来源表。界面使用简体中文，统计日期按 UTC+8 计算。
 
-## 启动
+## 直接运行 EXE
+
+1. 在 Windows 10 或 11 的 x64 电脑上下载 [AIPlanMonitor.exe](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)，放到日常使用的文件夹。无需安装 Rust、Visual Studio 或 Node.js。
+2. 双击程序，等待底部出现「上次同步」。点右上角 **?** 打开离线使用说明，可切换中文与 English。主界面使用简体中文。
+3. 点击「同步」刷新数据。第一次使用可以先看「全部历史」→「来源」，了解这台电脑上有哪些本地记录。只查看本地用量无需额外配置 API 密钥。
+4. 更新时先退出正在运行的程序，再用新版替换原 EXE。本地数据默认保存在 `%LOCALAPPDATA%\AIPlanMonitor`，换电脑时不会自动同步。
+
+程序需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。如果窗口无法打开，请检查运行库和数据目录中的 `startup-error.txt`。本版未做代码签名。可在下载文件夹中打开 PowerShell，运行以下命令，将结果与同一版本的 `SHA256SUMS.txt` 对照。若不一致，请勿运行。
+
+```powershell
+Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
+```
+
+## 从源码编译（可选）
 
 1. 安装 [Rust](https://rustup.rs/)。安装时选择默认的 `stable-x86_64-pc-windows-msvc`。
 2. 安装 [Visual Studio C++ 生成工具](https://visualstudio.microsoft.com/visual-cpp-build-tools/)，勾选 **使用 C++ 的桌面开发**。
@@ -39,6 +52,15 @@ cargo build --release --locked
 - 总量等于输入加输出。点击总用量查看缓存与推理统计。Cursor 提供当前账期的累计量，无法还原为每天的真实消耗。
 - 点击窗口底部查看各来源同步结果。未配置的来源会跳过，接口失败时仍可查看历史记录。
 - 从「记一笔」手动录入，或选择「导入 CSV」粘贴含表头的数据。格式错误会整批退回。日期、套餐、模型和数据行序号相同会更新之前导入的记录。示例为 `date,plan,model,input_tokens,output_tokens`，套餐 ID 可在导入页查看。
+
+以下 CSV 为虚构示例。使用「查看套餐 ID」选择对应的套餐，避免重复导入客户端已记录的调用。
+
+```csv
+date,plan,model,input_tokens,output_tokens,requests
+2026-01-15,manual,example-model,1200,350,1
+```
+
+「已跳过」通常表示客户端未安装、未登录或未配置密钥。「暂无记录」表示所选时段没有可读的 Token 明细。网页订阅仍可能显示有效额度。
 
 ## 套餐剩余额度
 
@@ -110,4 +132,4 @@ cargo test --release --locked hidden_dashboard_fixture -- --ignored
 
 本项目按 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE) 公开源码。该许可对 Anthropic 及条款中定义的相关方设有限制，不符合 OSI 的开源定义。具体范围以本仓库的许可全文为准。[上游版本](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)。
 
-第三方依赖保留各自的许可证。本项目独立开发，与所列平台无隶属关系。
+第三方依赖保留[各自的许可证](THIRD-PARTY-NOTICES.txt)。在程序中点击 **?** →「许可 / Licenses」也能离线查看。本项目独立开发，与所列平台无隶属关系。

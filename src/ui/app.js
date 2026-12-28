@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const all = (selector) => document.querySelectorAll(selector);
 const icons = {
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01',
   pin: 'M15 4l5 5-3 1-4 5 1 4-9-9 4 1 5-4z M9 15l-6 6',
   moon: 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
   sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -402,6 +403,7 @@ function openDialog(name, deepseekOnly = false) {
   $('problem').hidden = true;
   all('.body>section').forEach((s) => (s.hidden = s.id !== name));
   $('title').textContent = {
+    guide: '使用说明 / User guide',
     settings: '接口设置',
     entry: '记一笔',
     batch: '批量导入',
@@ -431,6 +433,15 @@ function openDialog(name, deepseekOnly = false) {
   if (deepseekOnly) $('deepseekKey').focus();
 }
 all('[data-open]').forEach((b) => (b.onclick = () => openDialog(b.dataset.open)));
+all('[data-guide]').forEach(b => {
+  b.onclick = () => {
+    all('[data-guide]').forEach(t => t.setAttribute('aria-pressed', t === b));
+    all('#guide article').forEach(a => a.hidden = a.id !== 'guide-' + b.dataset.guide);
+  };
+});
+$('legal').ontoggle = () => {
+  if ($('legal').open && !$('licenseText').textContent) send('licenses');
+};
 $('close').onclick = () => $('modal').close();
 $('manualDeepSeek').onclick = () => {
   $('keys').reset();
@@ -463,6 +474,10 @@ function fillForms() {
   );
 }
 window.receive = (msg) => {
+  if (msg.licenses) {
+    $('licenseText').textContent = msg.licenses;
+    return;
+  }
   if (msg.waitingForGrok != null) waitingForGrok = msg.waitingForGrok;
   if (msg.waitingForGrok && !msg.data) {
     if ($('modal').open) $('modal').close();
