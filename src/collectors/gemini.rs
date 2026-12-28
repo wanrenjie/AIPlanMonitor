@@ -1,9 +1,60 @@
 use crate::model::SyncOutcome;
 use crate::timeutil::parse_time;
 use serde_json::{json, Value};
-use std::os::windows::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
+
+fn hide_console(command: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    #[cfg(not(windows))]
+    let _ = command;
+}
+
+fn antigravity_cli() -> Option<std::path::PathBuf> {
+    #[cfg(windows)]
+    {
+        let base = std::env::var_os("LOCALAPPDATA")?;
+        let exe = std::path::PathBuf::from(base).join("agy/bin/agy.exe");
+        exe.is_file().then_some(exe)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let home = crate::paths::home();
+        [
+            home.join(".agy/bin/agy"),
+            home.join(".local/bin/agy"),
+            std::path::PathBuf::from("/opt/homebrew/bin/agy"),
+            std::path::PathBuf::from("/usr/local/bin/agy"),
+        ]
+        .into_iter()
+        .find(|path| path.is_file() && native_binary(path))
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        None
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn native_binary(path: &std::path::Path) -> bool {
+    use std::io::Read;
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut magic = [0u8; 4];
+    file.read_exact(&mut magic).is_ok()
+        && matches!(
+            magic,
+            [0xcf, 0xfa, 0xed, 0xfe]
+                | [0xfe, 0xed, 0xfa, 0xcf]
+                | [0xca, 0xfe, 0xba, 0xbe]
+                | [0xbe, 0xba, 0xfe, 0xca]
+        )
+}
 
 fn parse(value: &Value) -> Option<Value> {
     let groups = value.pointer("/command/data/groups")?.as_array()?;
@@ -40,20 +91,16 @@ pub fn sync_gemini() -> SyncOutcome {
         message: s.into(),
         snapshot: None,
     };
-    let Some(base) = std::env::var_os("LOCALAPPDATA") else {
-        return empty("未找到本机应用目录");
-    };
-    let exe = std::path::PathBuf::from(base).join("agy/bin/agy.exe");
-    if !exe.is_file() {
+    let Some(exe) = antigravity_cli() else {
         return empty("未安装 Antigravity CLI");
-    }
+    };
     let mut command = Command::new(&exe);
     command
         .args(["usage", "--json"])
-        .creation_flags(0x08000000)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
+    hide_console(&mut command);
     let Ok(mut child) = command.spawn() else {
         return empty("Gemini 额度查询失败，无法运行 agy usage");
     };

@@ -4,7 +4,6 @@ use crate::model::SyncOutcome;
 use crate::timeutil::now_hk;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
-use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
@@ -12,7 +11,14 @@ use std::time::Duration;
 
 fn executable() -> Option<PathBuf> {
     // Only launch the native binary in known installation directories, never a
-    // shell wrapper or a "codex.exe" found in the working directory.
+    // shell wrapper or a binary found in the working directory.
+    candidates()
+        .into_iter()
+        .find(|path| path.is_absolute() && path.is_file() && native_binary(path))
+}
+
+#[cfg(windows)]
+fn candidates() -> Vec<PathBuf> {
     let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
     let npm = std::env::var_os("APPDATA").map(|p| {
         let (pkg, arch) = if cfg!(target_arch = "aarch64") {
@@ -28,7 +34,57 @@ fn executable() -> Option<PathBuf> {
     [local.map(|p| p.join("OpenAI/Codex/bin/codex.exe")), npm]
         .into_iter()
         .flatten()
-        .find(|p| p.is_absolute() && p.is_file())
+        .collect()
+}
+
+#[cfg(target_os = "macos")]
+fn candidates() -> Vec<PathBuf> {
+    let home = crate::paths::home();
+    let (pkg, triple) = if cfg!(target_arch = "aarch64") {
+        ("codex-darwin-arm64", "aarch64-apple-darwin")
+    } else {
+        ("codex-darwin-x64", "x86_64-apple-darwin")
+    };
+    let npm_tail = format!(
+        "lib/node_modules/@openai/codex/node_modules/@openai/{pkg}/vendor/{triple}/bin/codex"
+    );
+    [
+        home.join(".local/bin/codex"),
+        home.join(".codex/bin/codex"),
+        PathBuf::from("/opt/homebrew").join(&npm_tail),
+        PathBuf::from("/usr/local").join(&npm_tail),
+        home.join(".npm-global").join(&npm_tail),
+    ]
+    .into_iter()
+    .collect()
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn candidates() -> Vec<PathBuf> {
+    Vec::new()
+}
+
+fn native_binary(path: &std::path::Path) -> bool {
+    #[cfg(windows)]
+    {
+        path.extension().and_then(|ext| ext.to_str()) == Some("exe")
+    }
+    #[cfg(not(windows))]
+    {
+        use std::io::Read;
+        let Ok(mut file) = std::fs::File::open(path) else {
+            return false;
+        };
+        let mut magic = [0u8; 4];
+        file.read_exact(&mut magic).is_ok()
+            && matches!(
+                magic,
+                [0xcf, 0xfa, 0xed, 0xfe]
+                    | [0xfe, 0xed, 0xfa, 0xcf]
+                    | [0xca, 0xfe, 0xba, 0xbe]
+                    | [0xbe, 0xba, 0xfe, 0xca]
+            )
+    }
 }
 
 fn snapshot(result: &Value) -> Option<Value> {
@@ -93,16 +149,26 @@ fn exchange(mut input: impl Write, output: impl Read) -> Option<Value> {
     None
 }
 
+fn hide_console(command: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    #[cfg(not(windows))]
+    let _ = command;
+}
+
 fn query() -> Option<Value> {
-    let mut child = Command::new(executable()?)
+    let mut command = Command::new(executable()?);
+    command
         .args(["app-server", "--listen", "stdio://"])
         .current_dir(crate::paths::data_dir())
-        .creation_flags(0x08000000)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
+        .stderr(Stdio::null());
+    hide_console(&mut command);
+    let mut child = command.spawn().ok()?;
     let input = child.stdin.take()?;
     let output = child.stdout.take()?;
     let (sender, receiver) = mpsc::channel();

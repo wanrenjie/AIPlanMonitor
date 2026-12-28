@@ -96,10 +96,15 @@ pub fn save_secrets(updates: &HashMap<String, Option<String>>) -> std::io::Resul
     for (key, value) in updates {
         match value {
             Some(text) if !text.trim().is_empty() => {
+                if let Some(previous) = current.get(key) {
+                    crate::vault::forget(previous);
+                }
                 current.insert(key.clone(), crate::vault::seal(text.trim())?);
             }
             Some(_) => {
-                current.remove(key);
+                if let Some(previous) = current.remove(key) {
+                    crate::vault::forget(&previous);
+                }
             }
             None => {}
         }

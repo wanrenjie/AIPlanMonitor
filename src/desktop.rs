@@ -5,13 +5,20 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::{fs, thread};
 use tao::{
-    dpi::{LogicalSize, PhysicalSize},
+    dpi::LogicalSize,
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder},
-    platform::windows::{IconExtWindows, WindowBuilderExtWindows},
-    window::{Icon, Theme, WindowBuilder},
+    window::{Theme, WindowBuilder},
 };
-use wry::{WebContext, WebViewBuilder, WebViewBuilderExtWindows};
+#[cfg(windows)]
+use tao::{
+    dpi::PhysicalSize,
+    platform::windows::{IconExtWindows, WindowBuilderExtWindows},
+    window::Icon,
+};
+use wry::{WebContext, WebViewBuilder};
+#[cfg(windows)]
+use wry::WebViewBuilderExtWindows;
 
 #[derive(Serialize, Deserialize, Clone, Copy)]
 struct Preferences {
@@ -78,24 +85,39 @@ enum Request {
 
 // The view cannot supply its own destination.
 fn open_grok() -> bool {
-    use std::ptr::null;
-    use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
-    let url: Vec<u16> = crate::collectors::grok::DASHBOARD
-        .encode_utf16()
-        .chain([0])
-        .collect();
-    // SAFETY: the URL is NUL-terminated and alive through the synchronous call.
-    let result = unsafe {
-        ShellExecuteW(
-            std::ptr::null_mut(),
-            windows_sys::w!("open"),
-            url.as_ptr(),
-            null(),
-            null(),
-            SW_SHOWNORMAL,
-        )
-    };
-    result as isize > 32
+    #[cfg(windows)]
+    {
+        use std::ptr::null;
+        use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+        let url: Vec<u16> = crate::collectors::grok::DASHBOARD
+            .encode_utf16()
+            .chain([0])
+            .collect();
+        // SAFETY: the URL is NUL-terminated and alive through the synchronous call.
+        let result = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                windows_sys::w!("open"),
+                url.as_ptr(),
+                null(),
+                null(),
+                SW_SHOWNORMAL,
+            )
+        };
+        result as isize > 32
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(crate::collectors::grok::DASHBOARD)
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        false
+    }
 }
 
 enum Message {
@@ -122,7 +144,9 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
     let window = WindowBuilder::new()
         .with_title("AI Plan Monitor")
         .with_inner_size(LogicalSize::new(696, 740))
-        .with_min_inner_size(LogicalSize::new(380, 420))
+        .with_min_inner_size(LogicalSize::new(380, 420));
+    #[cfg(windows)]
+    let window = window
         .with_window_icon(Some(Icon::from_resource(
             1,
             Some(PhysicalSize::new(32, 32)),
@@ -130,7 +154,8 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         .with_taskbar_icon(Some(Icon::from_resource(
             1,
             Some(PhysicalSize::new(64, 64)),
-        )?))
+        )?));
+    let window = window
         .with_always_on_top(prefs.pinned)
         .with_theme(Some(prefs.theme()))
         .build(&event_loop)?;
@@ -143,13 +168,27 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
             "/*SCRIPT*/",
             concat!(include_str!("ui/quota.js"), "\n", include_str!("ui/app.js")),
         );
+    #[cfg(target_os = "macos")]
+    let html = html
+        .replace(
+            "%LOCALAPPDATA%\\AIPlanMonitor",
+            "~/Library/Application Support/AIPlanMonitor",
+        )
+        .replace("密钥由 Windows 加密保存在本机", "密钥由 macOS 钥匙串保存在本机")
+        .replace(
+            "新密钥由 Windows 加密保存在本机",
+            "新密钥由 macOS 钥匙串保存在本机",
+        );
     let first_load = std::cell::Cell::new(true);
     let view = WebViewBuilder::new_with_web_context(&mut context)
         .with_html(html)
-        .with_devtools(false)
+        .with_devtools(false);
+    #[cfg(windows)]
+    let view = view
         .with_general_autofill_enabled(false)
-        .with_browser_accelerator_keys(false)
-        // WebView2 can report NavigateToString as a data URI.
+        .with_browser_accelerator_keys(false);
+    // WebView2 can report NavigateToString as a data URI.
+    let view = view
         .with_navigation_handler(move |url| {
             first_load.replace(false) && (url == "about:blank" || url.starts_with("data:text/html"))
         })

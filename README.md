@@ -90,7 +90,7 @@ date,plan,model,input_tokens,output_tokens,requests
 
 ## Privacy
 
-The default data directory is `%LOCALAPPDATA%\AIPlanMonitor`. The `AIPM_DATA_DIR` environment variable changes this location without disabling client discovery. New keys saved in Settings use Windows DPAPI for the current user. Re-enter legacy plaintext keys to encrypt them. Keep the database, session logs, WebView profiles, credentials and unredacted account screenshots out of issues and commits.
+On Windows the default data directory is `%LOCALAPPDATA%\AIPlanMonitor`. On macOS it is `~/Library/Application Support/AIPlanMonitor`. The `AIPM_DATA_DIR` environment variable changes this location without disabling client discovery. New keys saved in Settings use Windows DPAPI or the macOS Keychain for the current user. Re-enter legacy plaintext keys to protect them. Keep the database, session logs, WebView profiles, credentials and unredacted account screenshots out of issues and commits.
 
 ## Build from source (optional)
 
@@ -105,6 +105,8 @@ cargo build --release --locked
 ```
 
 You can also extract the source ZIP, run `Setup.cmd` to build, then launch `Start.cmd`. No Node.js runtime is required.
+
+On macOS, install Rust and the Xcode Command Line Tools, then run `./Setup.command` and `./Start.command`. The window uses the system WebKit view. Reading an already open Chrome or Edge Grok tab is Windows-only; on macOS, use the in-app Grok sign-in window.
 
 ## License
 

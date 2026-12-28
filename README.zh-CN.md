@@ -36,6 +36,8 @@ Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
 4. 双击 `Start.cmd` 打开桌面窗口。窗口默认置顶，可取消「置顶」。
 5. 如需桌面快捷方式，请右键单击 `target\release\ai-plan-monitor.exe`，选择「发送到 → 桌面快捷方式」。应用图标已嵌入程序。
 
+macOS 需要先安装 Rust 和 Xcode Command Line Tools，然后运行 `./Setup.command` 和 `./Start.command`。窗口使用系统自带的 WebKit。读取已经打开的 Chrome 或 Edge 里的 Grok 页面目前只在 Windows 上可用；macOS 请用应用内的 Grok 登录窗口。
+
 也可以在 PowerShell 中运行以下命令。
 
 ```powershell
