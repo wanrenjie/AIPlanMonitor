@@ -1,0 +1,113 @@
+<img src="assets/monitor.svg" alt="" width="64" />
+
+# AI Plan Monitor
+
+一个 Windows 桌面小工具，把 AI 套餐剩余额度、API 余额和本机 Token 用量放在同一个窗口。点击额度卡片查看来源和重置时间，点击图表、模型或客户端查看对应的用量明细。
+
+[English](README.en.md) · [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) · Rust · WebView2 · SQLite
+
+| 想查看什么 | 在哪里看 |
+| --- | --- |
+| 这个星期还有多少额度 | 首页的 Codex、GLM、Gemini 和 Grok 卡片，按各平台自己的周期显示 |
+| 哪个客户端用量最大 | 在「用量概览」选择时间范围，点击「来源」 |
+| 某个模型何时消耗了 Token | 在「模型」里点击模型名，或点击图表中的柱子 |
+| 数据是否刚刚更新 | 点击底部的同步状态，逐个查看成功、跳过或失败的原因 |
+
+**首次启动前**请了解程序会自动读取受支持客户端的本地用量记录，并使用本机已有的登录状态或配置向对应平台查询额度。详情见下方的数据来源表。界面使用简体中文，统计日期按 UTC+8 计算。
+
+## 启动
+
+1. 安装 [Rust](https://rustup.rs/)。安装时选择默认的 `stable-x86_64-pc-windows-msvc`。
+2. 安装 [Visual Studio C++ 生成工具](https://visualstudio.microsoft.com/visual-cpp-build-tools/)，勾选 **使用 C++ 的桌面开发**。
+3. 确保 Windows 已安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。下载本仓库的 ZIP 并解压，双击 `Setup.cmd` 编译。界面打包在可执行文件内，无需安装 Node.js。
+4. 双击 `Start.cmd` 打开桌面窗口。窗口默认置顶，可取消「置顶」。
+5. 如需桌面快捷方式，请右键单击 `target\release\ai-plan-monitor.exe`，选择「发送到 → 桌面快捷方式」。应用图标已嵌入程序。
+
+也可以在 PowerShell 中运行以下命令。
+
+```powershell
+git clone https://github.com/wanrenjie/AIPlanMonitor.git
+Set-Location AIPlanMonitor
+cargo build --release --locked
+.\Start.cmd
+```
+
+## 使用方法
+
+- 顶栏可切换置顶和深浅主题。时间范围、主题和置顶偏好在下次打开时恢复。
+- 「今天」按小时显示，近 7 天和近 30 天按香港日期显示。「全部历史」按有记录的月份显示。点击柱形、模型、来源或套餐可筛选对应明细。明细每页 40 条，可按模型或套餐搜索。
+- 总量等于输入加输出。点击总用量查看缓存与推理统计。Cursor 提供当前账期的累计量，无法还原为每天的真实消耗。
+- 点击窗口底部查看各来源同步结果。未配置的来源会跳过，接口失败时仍可查看历史记录。
+- 从「记一笔」手动录入，或选择「导入 CSV」粘贴含表头的数据。格式错误会整批退回。日期、套餐、模型和数据行序号相同会更新之前导入的记录。示例为 `date,plan,model,input_tokens,output_tokens`，套餐 ID 可在导入页查看。
+
+## 套餐剩余额度
+
+启动或点击「同步」时更新。点击卡片查看来源、观测时间和已知的重置时间。除标注 UTC 的日期外，时间按香港时间显示。切换用量日期不影响平台的限额窗口。已过重置时间的记录显示「待更新」，同步失败时会标记之前的记录。
+
+- Codex 在启动和点击「同步」时，通过本机已登录的 Codex CLI 查询账号额度（`app-server` 的 `account/rateLimits/read`）。卡片显示读数来源、时间和下次重置时间。查询不可用时，选取上次保存的额度和会话日志中时间较新的记录，标注「上次」。已过重置时间的值显示「待更新」。Token 明细仍按本机日志统计。
+- 智谱国内站 GLM Coding Plan 使用 OpenCode 已配置的 zhipuai-coding-plan 查询[官方额度接口](https://github.com/zai-org/ZCode/blob/main/docs/coding-plan-quota-remaining-api.md)。只向 open.bigmodel.cn 查询，不复制保存密钥。
+- Gemini 额度调用本机 Antigravity CLI 的 agy usage --json，只取 Gemini 模型组。GLM 和 Gemini 的 Token 明细来自本地客户端的记录。
+- X Super 在首页点「开启 X 自动刷新」，在独立的 Grok 窗口选择 Login with X，完成验证并等待 [Grok 控制台](https://grok.com/dashboard) 加载。首次读取成功后窗口自动关闭。Monitor 运行时每 15 分钟在后台加载一次概览，启动和点击「同步」也会刷新。无需在 Chrome 中保持页面打开。
+- 独立窗口由 WebView2 保存登录状态。Monitor 不复制浏览器 Cookie。会话失效时点击「重新连接 X」。点击 X Super 卡片可关闭自动刷新，关闭后保留登录状态，仍可选择「浏览器单次更新」从 Chrome 或 Edge 的当前标签页读取额度。
+- 目前读取英文概览中的 Weekly included usage 和 UTC 重置日期。网页结构、语言或登录验证变化会影响读取。失败时保留上次读数，进入标注的 UTC 重置日后隐藏旧值。
+- DeepSeek 在首页点「DeepSeek 密钥」，粘贴开放平台 API Key，点「保存并查询余额」。只查询 [API 余额](https://api-docs.deepseek.com/api/get-user-balance/)。同一窗口可选择手动登记。Cursor 按接口返回的已用百分比计算剩余，OpenRouter 显示接口余额。
+- 「全部套餐」左侧查看用量，右侧可以登记剩余百分比、金额或 Tokens。手动值不自动扣减。月度预算从每月 1 日起按本机记录估算，仅用于个人预算。自定义值和自动额度分开保存。
+
+## 本地 Token 用量
+
+「来源」按客户端统计，「模型」按模型及所属分类统计。卡片底部的 Tokens 随所选日期变化。分类依据本地记录的模型名称，无法确认具体由哪个付费账户结算。没有记录的时段标注「暂无记录」。网页订阅百分比和 API 余额不会换算成 Token。
+
+| 客户端 | 本地记录 |
+| --- | --- |
+| ZCode | `~/.zcode/cli/db/db.sqlite`。优先统计 model_usage 请求，补入旧版 message 中的助手用量，按时间、模型、用量去掉分支副本。 |
+| OpenCode | `~/.local/share/opencode/opencode.db` 中的助手用量。支持 XDG_DATA_HOME。 |
+| Antigravity | `~/.gemini/antigravity*/conversations/*.db` 的 steps 使用量及 gen_metadata 模型名。桌面端与 CLI 按请求标识去重。字段参考 [TAP Runtime 的 AntigravityUsage](https://pkg.go.dev/github.com/Telara-Labs/TAP-Runtime/discover/history#AntigravityUsage)。 |
+| DeepSeek 桌面端 | `~/.dsh/sessions` 下的 session.v4.jsonl.zstd，只取助手消息中的 usage。 |
+| Grok Build | `~/.grok/sessions` 的 usage.json 按轮次和模型统计。没有该文件时使用 updates.jsonl 中的 turn_completed。每轮可能包含多次请求。 |
+
+上述目录以当前用户主目录为起点。只读本地数据源，不在 Monitor 中保存对话正文。不同客户端的缓存口径不同，输入剔除已单列的缓存，推理仅在客户端记录的总量表明确实未包含时并入输出。已开启远程使用量接口或手动导入时，应避免从其他渠道重复登记相同调用。
+
+## 会统计哪些来源
+
+| 来源 | 怎么拿到数据 |
+| --- | --- |
+| X Super · Grok | 周额度来自 Grok 概览。Cursor 客户端提供独立的账期额度和 Token 明细，未登录 Cursor 不影响 Grok 周额度 |
+| ChatGPT / Codex | 读取 `%USERPROFILE%\.codex` 下的 sessions 和 archived_sessions。只统计未压缩的 rollout JSONL，跳过 .jsonl.zst |
+| Claude Code | 读取 `%USERPROFILE%\.claude\projects` |
+| DeepSeek | API Key 可同步余额。网页、App 或订阅用量可手工登记。本地 Codex / Claude Code 记录里的 DeepSeek 模型会归到这个套餐 |
+| OpenRouter | 保存 Management Key 后同步余额和近 30 天用量 |
+| OpenAI API | 保存 Admin Key 后同步组织用量 |
+| Claude API | 保存 Admin Key 后同步组织用量 |
+| GLM Coding Plan、Gemini · Antigravity | 自动查询套餐额度，读取对应本地记录，也可手动登记 |
+| ChatGPT 网页、Claude 网页等 | 在「记一笔」里手工登记 |
+
+打开窗口后会自动同步一次。之后可再点「同步」。本地用量统计使用请求标识、Token、模型和时间等字段，不会上传对话内容。
+
+## 数据位置
+
+`%LOCALAPPDATA%\AIPlanMonitor`
+
+- `monitor.db`：用量记录
+- `view.json`：界面偏好
+- `WebView`：WebView2 本地运行数据
+- `GrokWebView` 和 `grok-auto`：独立的 Grok 登录环境和自动刷新开关
+- `secrets.json`：在设置中输入的密钥。新保存的密钥使用 Windows 用户级 DPAPI 加密。旧版明文密钥需重新输入并保存才会加密。
+
+本地用量数据库可能包含请求标识、会话文件名、时间、金额和手工备注。请勿在 Issue 或提交中附上数据库、原始会话、密钥文件、登录环境或未经遮盖的账号截图。不同设备的本地记录不会自动合并。
+
+需要独立的数据目录时，可在启动前设置 `AIPM_DATA_DIR`。这只改变 Monitor 自身的保存位置，仍会读取本机客户端数据。
+
+## 测试
+
+```bat
+cargo test --locked
+cargo test --release --locked hidden_dashboard_fixture -- --ignored
+```
+
+第二条命令需要 Windows 桌面和 WebView2，使用模拟页面。其他标记为忽略的测试可能访问本机客户端数据或已登录的页面，请按需单独运行。
+
+## 许可证
+
+本项目按 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE) 公开源码。该许可对 Anthropic 及条款中定义的相关方设有限制，不符合 OSI 的开源定义。具体范围以本仓库的许可全文为准。[上游版本](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE)。
+
+第三方依赖保留各自的许可证。本项目独立开发，与所列平台无隶属关系。

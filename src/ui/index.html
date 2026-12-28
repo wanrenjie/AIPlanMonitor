@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Plan Monitor</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"><!--BRAND--></span>AI Monitor</div>
+  <div class="tools">
+    <button id="pin" data-icon="pin" title="窗口置顶"></button>
+    <button id="theme" data-icon="moon" title="深色模式"></button>
+    <button data-open="settings" data-icon="settings" title="设置"></button>
+    <button id="sync" class="primary" data-icon="refresh">同步</button>
+  </div>
+</header>
+<main>
+  <section id="balances" class="panel"></section>
+  <div class="heading">
+    <h1>用量概览</h1>
+    <div class="switch" id="period" aria-label="时间范围">
+      <button data-days="1">今天</button><button data-days="7" aria-pressed="true">近 7 天</button><button data-days="30">近 30 天</button><button data-days="0">全部历史</button>
+    </div>
+  </div>
+  <section class="panel overview">
+    <div class="stats">
+      <div><button class="caption" data-open="counts" data-icon="info">总用量 · Tokens</button><strong id="total">—</strong></div>
+      <div><span id="secondLabel">今日用量</span><strong id="second">—</strong></div>
+      <div><span>请求次数</span><strong id="requests">—</strong></div>
+    </div>
+    <div class="chartHead"><h2 id="trend">用量趋势</h2><div class="legend"><span>输入 <b id="in"></b></span><span>输出 <b id="out"></b></span></div></div>
+    <div id="chart"></div>
+    <div id="coverage"></div>
+  </section>
+  <section class="panel tablePanel">
+    <div class="toolbar">
+      <nav><button data-tab="model" aria-pressed="true">模型</button><button data-tab="source">来源</button><button data-tab="plan">套餐额度</button><button data-tab="events">明细</button></nav>
+      <div class="tools">
+        <button id="search" data-icon="search" title="搜索模型或套餐"></button>
+        <button data-open="entry" data-icon="plus" class="soft">记一笔</button>
+      </div>
+    </div>
+    <div id="filters" hidden><input id="query" type="search" placeholder="搜索模型或套餐" maxlength="100"><button id="clear" data-icon="close" title="清除筛选"></button></div>
+    <div id="rows"></div>
+  </section>
+</main>
+<footer><button data-open="sources" id="status">正在读取本机记录…</button><span>香港时间 · UTC+8</span></footer>
+<dialog id="modal">
+  <div class="dialogHead"><h1 id="title"></h1><button id="close" data-icon="close" title="关闭"></button></div>
+  <div class="body">
+    <section id="settings" hidden>
+      <p id="keysHelp">新密钥由 Windows 加密保存在本机，留空保留原值。</p>
+      <form id="keys" autocomplete="off">
+        <label>DeepSeek API Key<input id="deepseekKey" name="deepseek" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024"></label>
+        <label>OpenRouter Management Key<input name="openrouter" type="password" autocomplete="new-password"></label>
+        <label>OpenAI Admin Key<input name="openai_admin" type="password" autocomplete="new-password"></label>
+        <label>Claude Admin Key<input name="anthropic_admin" type="password" autocomplete="new-password"></label>
+        <div class="actions">
+          <button type="button" class="soft" data-open="sources">同步详情</button>
+          <button type="button" class="soft" id="manualDeepSeek" hidden>手动登记额度</button>
+          <button class="primary" id="saveKeys">保存密钥</button>
+        </div>
+      </form>
+    </section>
+    <section id="entry" hidden>
+      <form id="manual">
+        <label>套餐<select id="plans" name="plan"></select></label>
+        <label>模型<input name="model" placeholder="可选" maxlength="120"></label>
+        <div class="pair">
+          <label>输入 Tokens<input type="number" name="input" min="0" max="9007199254740991" placeholder="0"></label>
+          <label>输出 Tokens<input type="number" name="output" min="0" max="9007199254740991" placeholder="0"></label>
+        </div>
+        <label>备注<input name="note" maxlength="300" placeholder="可选"></label>
+        <div class="actions"><button type="button" class="soft" data-open="batch" data-icon="upload">导入 CSV</button><button class="primary">保存记录</button></div>
+      </form>
+    </section>
+    <section id="batch" hidden>
+      <p>粘贴包含表头的 CSV。日期用 YYYY-MM-DD，套餐填下方对应的 ID。日期、套餐、模型和行号都相同时会更新原导入记录。</p>
+      <form id="import"><textarea name="csv" rows="6" required placeholder="date,plan,model,input_tokens,output_tokens"></textarea>
+      <details><summary>查看套餐 ID</summary><div id="planIds"></div></details>
+      <div class="actions"><button type="button" class="soft" data-open="entry">返回</button><button class="primary">导入记录</button></div></form>
+    </section>
+    <section id="quotaEditor" hidden>
+      <div id="quotaDetails"></div>
+      <form id="quota">
+        <label>自定义额度<select id="unit" name="unit">
+          <option value="percent">剩余百分比 (%)</option>
+          <option value="monthly">每月 Token 预算上限</option>
+          <option value="tokens">剩余 Tokens</option>
+          <option value="usd">剩余美元 (USD)</option>
+          <option value="cny">剩余人民币 (CNY)</option>
+        </select></label>
+        <input id="amount" required type="number" min="0" name="amount" aria-label="额度数值" placeholder="请输入数值">
+        <p id="quotaHint"></p>
+        <div class="actions"><button type="button" id="removeQuota" hidden>清除自定义额度</button><button class="primary">保存额度</button></div>
+      </form>
+    </section>
+    <section id="sources" hidden></section>
+    <section id="counts" hidden></section>
+    <section id="detail" hidden></section>
+    <div role="alert" id="problem" hidden></div>
+  </div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<div id="tip" hidden></div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
