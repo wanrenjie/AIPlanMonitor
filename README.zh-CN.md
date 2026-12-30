@@ -17,11 +17,39 @@
 
 ## 安装 macOS 版
 
-1. 下载 [macOS 通用版 DMG](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg)，适用于 macOS 13 及以上版本的 Apple Silicon 和 Intel Mac。
-2. 在下载目录运行 `shasum -a 256 AIPlanMonitor-macOS-universal.dmg`，与发布页的 `SHA256SUMS.txt` 核对。
-3. 打开 DMG，将 **AI Plan Monitor** 拖入「应用程序」，再从「应用程序」启动。更新前先退出旧版。
+通用版支持 macOS 13 及以上的 Apple Silicon 和 Intel Mac。应用使用临时签名，未经 Apple 公证。**如果单位要求应用经过公证，请勿安装。**
 
-此版本使用临时签名，未经 Apple 公证，首次运行可能被 macOS 拦截。如果无法核实下载来源或单位要求安装经过公证的应用，请勿运行。
+### 1. 下载并校验
+
+从[同一版本的发布页](https://github.com/wanrenjie/AIPlanMonitor/releases/latest)下载 [AIPlanMonitor-macOS-universal.dmg](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg) 和 [SHA256SUMS.txt](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/SHA256SUMS.txt)。把两个文件放在「下载」文件夹中，保留原文件名。
+
+打开「终端」，将下面三行一起复制进去并按回车。这条命令只校验 Mac 安装包。
+
+```sh
+cd ~/Downloads && tr -d '\r' < SHA256SUMS.txt |
+  awk '$2 == "AIPlanMonitor-macOS-universal.dmg" {print $1 " *" $2}' |
+  shasum -a 256 -c -
+```
+
+![从发布页下载 DMG 和校验文件，终端应显示 AIPlanMonitor-macOS-universal.dmg: OK](assets/macos-check.svg)
+
+只有看到 **`AIPlanMonitor-macOS-universal.dmg: OK`** 才继续。校验通过说明文件与发布页提供的校验值一致，无法证明应用安全。如果显示 `FAILED` 或其他结果，请检查文件名并重新下载两个文件。
+
+### 2. 安装并首次打开
+
+双击 DMG，将 **AI Plan Monitor** 拖入「应用程序」，然后推出磁盘映像。从「应用程序」打开 **AI Plan Monitor**。如果能正常启动，跳过第 3 步即可。
+
+![安装示意图。左侧将应用拖入「应用程序」，右侧在「隐私与安全性」中找到 AI Plan Monitor 对应的「仍要打开」按钮](assets/macos-install.zh-CN.svg)
+
+### 3. 仅当 Apple 提示无法验证应用时
+
+**如果系统提示检测到恶意软件、应用已损坏或被篡改，请停止操作。** 只有在校验通过、信任下载来源，且提示仅涉及 Apple 无法验证应用时，才考虑以下步骤。
+
+1. 关闭提示，打开「系统设置」→「隐私与安全性」，向下滚动到「安全性」。
+2. 找到 **AI Plan Monitor**，点「仍要打开」（Open Anyway）。如果再次提示，确认后点「打开」。
+3. 按钮通常在尝试打开后约一小时内可见。若已经消失，可从「应用程序」再打开一次。如果是单位管理的 Mac 且没有此选项，请联系管理员。
+
+参阅 Apple 的[安全打开应用说明](https://support.apple.com/zh-cn/102445)和[「仍要打开」按钮的显示条件](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。
 
 ## 直接运行 Windows EXE
 
