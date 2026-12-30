@@ -1,4 +1,6 @@
 mod grok;
+#[cfg(target_os = "macos")]
+mod menubar;
 use crate::{actions, db, paths::data_dir, queries, sync::run_sync};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -128,6 +130,10 @@ enum Message {
     CancelPortal,
     Meter(tao::window::WindowId, Value),
     DeepSeekDone(String),
+    #[cfg(target_os = "macos")]
+    Tray(tray_icon::TrayIconEvent),
+    #[cfg(target_os = "macos")]
+    Menu(tray_icon::menu::MenuEvent),
 }
 
 pub fn run() {
@@ -208,6 +214,8 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         reading_grok: false,
         grok: grok::Background::new(),
     };
+    #[cfg(target_os = "macos")]
+    let mut menu_bar = None;
     event_loop.run(move |event, target, flow| {
         *flow = app
             .grok
@@ -215,13 +223,31 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
             .map(ControlFlow::WaitUntil)
             .unwrap_or(ControlFlow::Wait);
         match event {
+            #[cfg(target_os = "macos")]
+            Event::NewEvents(tao::event::StartCause::Init) => {
+                match menubar::MenuBar::install(app.proxy.clone()) {
+                    Ok(bar) => menu_bar = Some(bar),
+                    Err(error) => {
+                        let _ = fs::write(data_dir().join("startup-error.txt"), error);
+                    }
+                }
+            }
+            #[cfg(target_os = "macos")]
+            Event::Reopen { .. } => menubar::show_window(&app.window),
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 window_id,
                 ..
             } => {
                 if window_id == app.window.id() {
-                    *flow = ControlFlow::Exit;
+                    #[cfg(target_os = "macos")]
+                    {
+                        app.window.set_visible(false);
+                    }
+                    #[cfg(not(target_os = "macos"))]
+                    {
+                        *flow = ControlFlow::Exit;
+                    }
                 } else if app
                     .grok
                     .portal
@@ -241,6 +267,28 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
                 let _ = app.proxy.send_event(Message::Tick);
             }
             Event::UserEvent(msg) => {
+                #[cfg(target_os = "macos")]
+                match &msg {
+                    Message::Tray(event) => {
+                        if menubar::is_toggle_click(event) {
+                            menubar::toggle_window(&app.window);
+                        }
+                        return;
+                    }
+                    Message::Menu(event) => {
+                        match menubar::menu_action(event) {
+                            Some(menubar::MenuAction::Show) => menubar::show_window(&app.window),
+                            Some(menubar::MenuAction::Hide) => app.window.set_visible(false),
+                            Some(menubar::MenuAction::Quit) => {
+                                menu_bar.take();
+                                *flow = ControlFlow::Exit;
+                            }
+                            None => {}
+                        }
+                        return;
+                    }
+                    _ => {}
+                }
                 let send = |data: Value| {
                     let _ = view.evaluate_script(&format!("window.receive({data})"));
                 };
@@ -449,6 +497,8 @@ impl App {
                 feedback = format!("已导入 {n} 条记录");
                 saved = "import";
             }
+            #[cfg(target_os = "macos")]
+            Message::Tray(_) | Message::Menu(_) => return Ok(()),
         }
         if refresh {
             let data =

@@ -37,7 +37,7 @@ cd ~/Downloads && tr -d '\r' < SHA256SUMS.txt |
 
 ### 2. 安装并首次打开
 
-双击 DMG，将 **AI Plan Monitor** 拖入「应用程序」，然后推出磁盘映像。从「应用程序」打开 **AI Plan Monitor**。如果能正常启动，跳过第 3 步即可。
+双击 DMG，将 **AI Plan Monitor** 拖入「应用程序」，然后推出磁盘映像。从「应用程序」打开 **AI Plan Monitor**。程序会留在顶部菜单栏：点击小图标打开或隐藏监控窗口，右键图标可退出。如果能正常启动，跳过第 3 步即可。
 
 ![安装示意图。左侧将应用拖入「应用程序」，右侧在「隐私与安全性」中找到 AI Plan Monitor 对应的「仍要打开」按钮](assets/macos-install.zh-CN.svg)
 
@@ -72,7 +72,7 @@ Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
 4. 双击 `Start.cmd` 打开桌面窗口。窗口默认置顶，可取消「置顶」。
 5. 如需桌面快捷方式，请右键单击 `target\release\ai-plan-monitor.exe`，选择「发送到 → 桌面快捷方式」。应用图标已嵌入程序。
 
-在 macOS 上从源码编译时，先安装 Rust 和 Xcode Command Line Tools，然后运行 `./Setup.command` 和 `./Start.command`。窗口使用系统自带的 WebKit。读取已经打开的 Chrome 或 Edge 里的 Grok 页面目前只在 Windows 上可用；macOS 请用应用内的 Grok 登录窗口。
+在 macOS 上从源码编译时，先安装 Rust 和 Xcode Command Line Tools，然后运行 `./Setup.command` 和 `./Start.command`。窗口使用系统自带的 WebKit。程序驻留在菜单栏，点击图标可打开或隐藏窗口，退出请用图标菜单。读取已经打开的 Chrome 或 Edge 里的 Grok 页面目前只在 Windows 上可用；macOS 请用应用内的 Grok 登录窗口。
 
 也可以在 PowerShell 中运行以下命令。
 

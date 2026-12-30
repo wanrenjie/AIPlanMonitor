@@ -30,7 +30,7 @@ Continue only if you see **`AIPlanMonitor-macOS-universal.dmg: OK`**. This confi
 
 #### 2. Install and launch
 
-Open the DMG and drag **AI Plan Monitor** to **Applications**. Eject the disk image. Review the [data sources](#data-sources), then open the app from **Applications**. If it opens, skip to [First sync](#first-sync-on-either-platform).
+Open the DMG and drag **AI Plan Monitor** to **Applications**. Eject the disk image. Review the [data sources](#data-sources), then open the app from **Applications**. The app stays in the menu bar: click the small icon to open or hide the monitor, and use the icon’s menu to quit. If it opens, skip to [First sync](#first-sync-on-either-platform).
 
 ![Illustration of dragging AI Plan Monitor into Applications and the app-specific Open Anyway button under Privacy and Security](assets/macos-install.svg)
 
@@ -56,7 +56,7 @@ Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
 
 ### First sync on either platform
 
-1. Review the [data sources](#data-sources) below. Launch the app and wait for the first sync to finish.
+1. Review the [data sources](#data-sources) below. Launch the app and wait for the first sync to finish. On macOS, click the menu bar icon if the window is hidden.
 2. Click **?** in the top bar and choose **English** for the offline guide. The main interface is in Simplified Chinese. See the [control labels](#control-labels) below.
 3. Choose **All history** → **Sources** to see which clients have usage records on this computer. Local history requires no extra API keys.
 4. Click **Sync** to refresh. The footer shows the latest result for each source.
@@ -148,7 +148,7 @@ cargo build --release --locked
 
 You can also extract the source ZIP, run `Setup.cmd` to build, then launch `Start.cmd`. No Node.js runtime is required.
 
-On macOS, install Rust and the Xcode Command Line Tools, then run `./Setup.command` and `./Start.command`. The window uses the system WebKit view. Reading an already open Chrome or Edge Grok tab is Windows-only; on macOS, use the in-app Grok sign-in window.
+On macOS, install Rust and the Xcode Command Line Tools, then run `./Setup.command` and `./Start.command`. The window uses the system WebKit view. The app lives in the menu bar; click the icon to open or hide the monitor, and quit from the icon menu. Reading an already open Chrome or Edge Grok tab is Windows-only; on macOS, use the in-app Grok sign-in window.
 
 ## License
 
