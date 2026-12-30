@@ -69,6 +69,7 @@
         <p>日期只筛选用量。选择「全部历史」→「来源」查看各客户端的记录，点击一行查看明细。需要补录时点「记一笔」，也可以在里面导入 CSV。</p>
         <h2>隐私</h2>
         <p>本机记录不会自动跨设备合并。请勿分享密钥、登录环境或下方目录中的数据库。</p>
+        <p>如需把用量记到自己的 Notion，打开设置，启用 Notion 用量记录，粘贴 Integration Token 并填写目标 ID。未配置时不会向外发送用量。</p>
       </article>
       <article id="guide-en" lang="en" hidden>
         <h2>First sync</h2>
@@ -82,6 +83,7 @@
         <p>Dates filter usage only. Choose 全部历史 (all history) → 来源 (sources) and click a client for details. Use 记一笔 to add a record or 导入 CSV to import a batch.</p>
         <h2>Privacy</h2>
         <p>Local history stays on this device. Keep keys, sign-in profiles and the database in the default folder below private.</p>
+        <p>To log usage to your own Notion, open Settings, enable Notion usage logging, paste an integration token and enter the destination ID. Nothing is sent unless this is configured.</p>
       </article>
       <code>%LOCALAPPDATA%\AIPlanMonitor</code>
       <details id="legal"><summary>AI Plan Monitor v<!--VERSION--> · 许可 / Licenses</summary><pre id="licenseText"></pre></details>
@@ -99,6 +101,17 @@
           <button class="primary" id="saveKeys">保存密钥</button>
         </div>
       </form>
+      <div id="notionBox">
+        <p id="notionHelp">可选。同步完成后，把本机已有的用量和额度写入你自己的 Notion。Token 由 Windows 加密保存在本机，留空保留原值。</p>
+        <form id="notion" autocomplete="off">
+          <label class="check"><input id="notionEnabled" name="enabled" type="checkbox"> 启用 Notion 用量记录</label>
+          <label>Notion Integration Token<input id="notionToken" name="token" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024"></label>
+          <label>目标 ID<input id="notionDestination" name="destination" spellcheck="false" maxlength="200" placeholder="页面或数据库 ID，也可粘贴 Notion 链接"></label>
+          <div class="actions">
+            <button class="primary" id="saveNotion">保存 Notion 设置</button>
+          </div>
+        </form>
+      </div>
     </section>
     <section id="entry" hidden>
       <form id="manual">
