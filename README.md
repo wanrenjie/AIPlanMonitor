@@ -2,26 +2,36 @@
 
 # AI Plan Monitor
 
-Check AI subscription quotas, API balances and token usage in one Windows desktop window. See when a limit resets, compare usage across clients and drill down to individual requests.
+Check AI subscription quotas, API balances and token usage in one window on macOS or Windows. See when a limit resets, compare usage across clients and drill down to individual requests.
 
-**[Download for Windows x64](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)** · [简体中文](README.zh-CN.md) · [Releases and checksums](https://github.com/wanrenjie/AIPlanMonitor/releases/latest) · [MITNC-1.0](LICENSE)
+**[Download for Windows x64](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)** · **[Download for macOS](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg)** · [简体中文](README.zh-CN.md) · [Releases and checksums](https://github.com/wanrenjie/AIPlanMonitor/releases/latest) · [MITNC-1.0](LICENSE)
 
 ## Quick start
 
+### macOS 13 or later
+
+Download the [universal DMG](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg) for Apple Silicon or Intel. In the download folder, run `shasum -a 256 AIPlanMonitor-macOS-universal.dmg` and compare the result with `SHA256SUMS.txt` from the release. Open the disk image, drag **AI Plan Monitor** to **Applications**, then launch it from Applications.
+
+The app has an ad hoc signature and is not notarized by Apple. macOS may block it on first launch. If you cannot verify the download or your organization requires a notarized build, do not run it.
+
+### Windows x64
+
 Download [AIPlanMonitor.exe](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe) to a folder on a Windows 10 or 11 x64 PC. The executable needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). No Rust, Visual Studio or Node.js installation is needed to run it.
 
-This release is unsigned. In PowerShell, run the following command in the download folder. Compare the result with `SHA256SUMS.txt` from the same release. Do not run the file if they differ.
+The Windows EXE is unsigned. In PowerShell, run the following command in the download folder. Compare the result with `SHA256SUMS.txt` from the same release. Do not run the file if they differ.
 
 ```powershell
 Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
 ```
 
-1. Review the [data sources](#data-sources) below. Double-click `AIPlanMonitor.exe` and wait for the first sync to finish.
+### First sync on either platform
+
+1. Review the [data sources](#data-sources) below. Launch the app and wait for the first sync to finish.
 2. Click **?** in the top bar and choose **English** for the offline guide. The main interface is in Simplified Chinese. See the [control labels](#control-labels) below.
 3. Choose **All history** → **Sources** to see which clients have usage records on this computer. Local history requires no extra API keys.
 4. Click **Sync** to refresh. The footer shows the latest result for each source.
 
-To upgrade, exit the app and replace the EXE. Your records stay in the [local data directory](#privacy).
+To upgrade, quit the app and replace the macOS app or Windows EXE. Your records stay in the [local data directory](#privacy).
 
 ## Data sources
 
@@ -32,7 +42,7 @@ On startup and manual sync, the app reads supported local histories and uses exi
 | Codex | Account limits through the installed Codex CLI, with a timestamped fallback. Token counts come from uncompressed session logs. |
 | GLM Coding Plan | Quotas from the Chinese service using the existing OpenCode configuration. |
 | Gemini | Gemini quota groups from the local Antigravity CLI. |
-| Grok | Weekly usage from the English dashboard. An optional separate WebView2 sign-in enables background refresh every 15 minutes while running. With automatic refresh off, the app can read an active dashboard tab in Chrome or Edge. |
+| Grok | Weekly usage from the English dashboard. Sign in within the app to refresh every 15 minutes while running. Windows also supports a one-time read from an active Chrome or Edge dashboard tab. |
 | Cursor | Current billing period via the signed-in desktop client. |
 | DeepSeek | API balance using an optional key. |
 | OpenRouter, OpenAI API and Anthropic API | Provider usage with a configured management or admin key. |
@@ -84,7 +94,7 @@ date,plan,model,input_tokens,output_tokens,requests
 
 ## Troubleshooting
 
-- **No window** — Check WebView2 and look for `startup-error.txt` in the data directory.
+- **No window** — On Windows, check WebView2. On either platform, look for `startup-error.txt` in the data directory.
 - **Skipped** — Check the client installation, sign-in or configured key. Click the footer for details.
 - **Previous reading or awaiting refresh** — Check the observation time on the plan card, then sync again.
 - **No records** — Expand the date range. A web subscription can have remaining quota without any local token history. Compressed Codex `.jsonl.zst` sessions are skipped.

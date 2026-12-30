@@ -357,7 +357,7 @@ impl App {
             }
             Message::Request(Request::Ready | Request::Sync) => {
                 db::init_db().map_err(|e| format!("数据库初始化失败 · {e}"))?;
-                let read_browser = !self.grok.enabled && self.grok.portal.is_none();
+                let read_browser = cfg!(windows) && !self.grok.enabled && self.grok.portal.is_none();
                 if self.grok.enabled {
                     self.grok.start(target, &self.window, false)?;
                 }
@@ -457,6 +457,7 @@ impl App {
                 "data":data, "prefs":self.prefs, "syncing":self.syncing,
                 "message":feedback, "saved":saved,
                 "grokAuto":self.grok.enabled, "grokRetry":self.grok.retry,
+                "grokBrowser":cfg!(windows),
                 "grokLinking":self.grok.portal.as_ref().is_some_and(|p|p.visible),
                 "waitingForGrok":self.reading_grok
             }));
