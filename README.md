@@ -30,7 +30,7 @@ Continue only if you see **`AIPlanMonitor-macOS-universal.dmg: OK`**. This confi
 
 #### 2. Install and launch
 
-Open the DMG and drag **AI Plan Monitor** to **Applications**. Eject the disk image. Review the [data sources](#data-sources), then open the app from **Applications**. The app stays in the menu bar: click the small icon to open or hide the monitor, and use the icon’s menu to quit. If it opens, skip to [First sync](#first-sync-on-either-platform).
+Open the DMG and drag **AI Plan Monitor** to **Applications**. Eject the disk image. Review the [data sources](#data-sources), then open the app from **Applications**. The app stays in the menu bar: click the small icon to open a compact summary under the menu bar, click again or click outside to dismiss it, and use the icon’s menu to open the full window or quit. The summary includes a switch for 用量概览. If it opens, skip to [First sync](#first-sync-on-either-platform).
 
 ![Illustration of dragging AI Plan Monitor into Applications and the app-specific Open Anyway button under Privacy and Security](assets/macos-install.svg)
 
@@ -148,7 +148,7 @@ cargo build --release --locked
 
 You can also extract the source ZIP, run `Setup.cmd` to build, then launch `Start.cmd`. No Node.js runtime is required.
 
-On macOS, install Rust and the Xcode Command Line Tools, then run `./Setup.command` and `./Start.command`. The window uses the system WebKit view. The app lives in the menu bar; click the icon to open or hide the monitor, and quit from the icon menu. Reading an already open Chrome or Edge Grok tab is Windows-only; on macOS, use the in-app Grok sign-in window.
+On macOS, install Rust and the Xcode Command Line Tools, then run `./Setup.command` and `./Start.command`. The window uses the system WebKit view. The app lives in the menu bar; click the icon to open a compact summary under the menu bar, and quit from the icon menu. Reading an already open Chrome or Edge Grok tab is Windows-only; on macOS, use the in-app Grok sign-in window.
 
 ## License
 

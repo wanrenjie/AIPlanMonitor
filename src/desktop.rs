@@ -22,11 +22,17 @@ use wry::{WebContext, WebViewBuilder};
 #[cfg(windows)]
 use wry::WebViewBuilderExtWindows;
 
+fn default_show_overview() -> bool {
+    true
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy)]
 struct Preferences {
     days: i64,
     dark: bool,
     pinned: bool,
+    #[serde(default = "default_show_overview", rename = "showOverview")]
+    show_overview: bool,
 }
 
 impl Preferences {
@@ -39,6 +45,7 @@ impl Preferences {
                 days: 7,
                 dark: false,
                 pinned: true,
+                show_overview: true,
             })
     }
     fn theme(self) -> Theme {
@@ -59,6 +66,7 @@ enum Request {
     ConnectGrok,
     LinkGrok,
     DisableGrok,
+    OpenFull,
     Preferences {
         prefs: Preferences,
     },
@@ -163,8 +171,10 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         )?));
     let window = window
         .with_always_on_top(prefs.pinned)
-        .with_theme(Some(prefs.theme()))
-        .build(&event_loop)?;
+        .with_theme(Some(prefs.theme()));
+    #[cfg(target_os = "macos")]
+    let window = window.with_visible(false);
+    let window = window.build(&event_loop)?;
     let mut context = WebContext::new(Some(data_dir().join("WebView")));
     let html = include_str!("ui/index.html")
         .replace("<!--VERSION-->", env!("CARGO_PKG_VERSION"))
@@ -184,6 +194,10 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         .replace(
             "新密钥由 Windows 加密保存在本机",
             "新密钥由 macOS 钥匙串保存在本机",
+        )
+        .replace(
+            "<!--VERSION-->",
+            "<script>window.AIPM_MACOS=true</script><!--VERSION-->",
         );
     let first_load = std::cell::Cell::new(true);
     let view = WebViewBuilder::new_with_web_context(&mut context)
@@ -206,6 +220,35 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         })
         .build(&window)?;
 
+    #[cfg(target_os = "macos")]
+    let popover_window = WindowBuilder::new()
+        .with_title("AI Plan Monitor")
+        .with_inner_size(LogicalSize::new(320, 500))
+        .with_resizable(false)
+        .with_decorations(false)
+        .with_always_on_top(true)
+        .with_visible(false)
+        .with_theme(Some(prefs.theme()))
+        .build(&event_loop)?;
+    #[cfg(target_os = "macos")]
+    let mut popover_context = WebContext::new(Some(data_dir().join("PopoverWebView")));
+    #[cfg(target_os = "macos")]
+    let popover_html = include_str!("ui/popover.html")
+        .replace("/*STYLE*/", include_str!("ui/popover.css"))
+        .replace("/*SCRIPT*/", include_str!("ui/popover.js"));
+    #[cfg(target_os = "macos")]
+    let popover_sender = proxy.clone();
+    #[cfg(target_os = "macos")]
+    let popover_view = WebViewBuilder::new_with_web_context(&mut popover_context)
+        .with_html(popover_html)
+        .with_devtools(false)
+        .with_ipc_handler(move |req| {
+            if let Ok(command) = serde_json::from_str(req.body()) {
+                let _ = popover_sender.send_event(Message::Request(command));
+            }
+        })
+        .build(&popover_window)?;
+
     let mut app = App {
         prefs,
         window,
@@ -216,6 +259,10 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
     };
     #[cfg(target_os = "macos")]
     let mut menu_bar = None;
+    #[cfg(target_os = "macos")]
+    let mut popover_hidden_at = None::<std::time::Instant>;
+    #[cfg(target_os = "macos")]
+    let mut last_tray_rect = None;
     event_loop.run(move |event, target, flow| {
         *flow = app
             .grok
@@ -233,12 +280,30 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             #[cfg(target_os = "macos")]
-            Event::Reopen { .. } => menubar::show_window(&app.window),
+            Event::Reopen { .. } => {
+                menubar::show_popover(&popover_window, last_tray_rect);
+                let _ = app.proxy.send_event(Message::Request(Request::Ready));
+            }
+            #[cfg(target_os = "macos")]
+            Event::WindowEvent {
+                event: WindowEvent::Focused(false),
+                window_id,
+                ..
+            } if window_id == popover_window.id() => {
+                popover_window.set_visible(false);
+                popover_hidden_at = Some(std::time::Instant::now());
+            }
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 window_id,
                 ..
             } => {
+                #[cfg(target_os = "macos")]
+                if window_id == popover_window.id() {
+                    popover_window.set_visible(false);
+                    popover_hidden_at = Some(std::time::Instant::now());
+                    return;
+                }
                 if window_id == app.window.id() {
                     #[cfg(target_os = "macos")]
                     {
@@ -271,14 +336,36 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
                 match &msg {
                     Message::Tray(event) => {
                         if menubar::is_toggle_click(event) {
-                            menubar::toggle_window(&app.window);
+                            last_tray_rect = menubar::tray_rect(event);
+                            let recently_hidden = popover_hidden_at.is_some_and(|at| {
+                                at.elapsed() < std::time::Duration::from_millis(250)
+                            });
+                            if popover_window.is_visible() {
+                                popover_window.set_visible(false);
+                                popover_hidden_at = Some(std::time::Instant::now());
+                            } else if !recently_hidden {
+                                app.window.set_visible(false);
+                                menubar::show_popover(&popover_window, last_tray_rect);
+                                let _ = app.proxy.send_event(Message::Request(Request::Ready));
+                            }
                         }
                         return;
                     }
                     Message::Menu(event) => {
                         match menubar::menu_action(event) {
-                            Some(menubar::MenuAction::Show) => menubar::show_window(&app.window),
-                            Some(menubar::MenuAction::Hide) => app.window.set_visible(false),
+                            Some(menubar::MenuAction::Show) => {
+                                app.window.set_visible(false);
+                                menubar::show_popover(&popover_window, last_tray_rect);
+                                let _ = app.proxy.send_event(Message::Request(Request::Ready));
+                            }
+                            Some(menubar::MenuAction::OpenFull) => {
+                                popover_window.set_visible(false);
+                                menubar::show_window(&app.window);
+                            }
+                            Some(menubar::MenuAction::Hide) => {
+                                popover_window.set_visible(false);
+                                app.window.set_visible(false);
+                            }
                             Some(menubar::MenuAction::Quit) => {
                                 menu_bar.take();
                                 *flow = ControlFlow::Exit;
@@ -290,7 +377,10 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
                     _ => {}
                 }
                 let send = |data: Value| {
-                    let _ = view.evaluate_script(&format!("window.receive({data})"));
+                    let script = format!("window.receive({data})");
+                    let _ = view.evaluate_script(&script);
+                    #[cfg(target_os = "macos")]
+                    let _ = popover_view.evaluate_script(&script);
                 };
                 if let Err(error) = app.dispatch(msg, send, target) {
                     send(json!({"error":error,"syncing":app.syncing}));
@@ -321,6 +411,11 @@ impl App {
         let mut saved = "";
         let mut refresh = true;
         match msg {
+            Message::Request(Request::OpenFull) => {
+                #[cfg(target_os = "macos")]
+                menubar::show_window(&self.window);
+                return Ok(());
+            }
             Message::Request(Request::Licenses) => {
                 send(json!({"licenses": concat!(
                     include_str!("../LICENSE"), "\n", include_str!("../THIRD-PARTY-NOTICES.txt")

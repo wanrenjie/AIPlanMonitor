@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Plan Monitor</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <strong>AI Plan Monitor</strong>
+  <button id="sync" type="button">同步</button>
+</header>
+<label class="toggle">
+  <input id="showOverview" type="checkbox" checked>
+  <span>显示用量概览</span>
+</label>
+<section>
+  <h1>套餐剩余额度</h1>
+  <div id="quotas"></div>
+</section>
+<section id="overview">
+  <h1>用量概览</h1>
+  <div class="stats">
+    <div><span>今日用量</span><b id="today">—</b></div>
+    <div><span>近 7 天</span><b id="week">—</b></div>
+    <div><span>请求次数</span><b id="requests">—</b></div>
+  </div>
+</section>
+<footer>
+  <span id="status">正在读取本机记录…</span>
+  <button id="full" type="button">完整窗口</button>
+</footer>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

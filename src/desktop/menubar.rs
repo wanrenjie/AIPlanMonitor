@@ -7,6 +7,7 @@ use tray_icon::{
 };
 
 const SHOW_ID: &str = "show-monitor";
+const FULL_ID: &str = "open-full-monitor";
 const HIDE_ID: &str = "hide-monitor";
 const QUIT_ID: &str = "quit-monitor";
 
@@ -27,7 +28,8 @@ impl MenuBar {
 
         let menu = Menu::new();
         menu.append_items(&[
-            &MenuItem::with_id(SHOW_ID, "打开 AI Plan Monitor", true, None),
+            &MenuItem::with_id(SHOW_ID, "打开摘要", true, None),
+            &MenuItem::with_id(FULL_ID, "打开完整窗口", true, None),
             &MenuItem::with_id(HIDE_ID, "隐藏窗口", true, None),
             &PredefinedMenuItem::separator(),
             &MenuItem::with_id(QUIT_ID, "退出", true, None),
@@ -60,6 +62,7 @@ pub fn is_toggle_click(event: &TrayIconEvent) -> bool {
 pub fn menu_action(event: &MenuEvent) -> Option<MenuAction> {
     match event.id.as_ref() {
         SHOW_ID => Some(MenuAction::Show),
+        FULL_ID => Some(MenuAction::OpenFull),
         HIDE_ID => Some(MenuAction::Hide),
         QUIT_ID => Some(MenuAction::Quit),
         _ => None,
@@ -68,16 +71,55 @@ pub fn menu_action(event: &MenuEvent) -> Option<MenuAction> {
 
 pub enum MenuAction {
     Show,
+    OpenFull,
     Hide,
     Quit,
 }
 
-pub fn toggle_window(window: &Window) {
-    if window.is_visible() {
-        window.set_visible(false);
-    } else {
-        show_window(window);
+pub fn tray_rect(event: &TrayIconEvent) -> Option<tray_icon::Rect> {
+    match event {
+        TrayIconEvent::Click { rect, .. } => Some(*rect),
+        _ => None,
     }
+}
+
+pub fn show_popover(window: &Window, rect: Option<tray_icon::Rect>) {
+    place_under_icon(window, rect);
+    window.set_visible(true);
+    window.set_focus();
+    let _ = hide_dock_icon();
+}
+
+fn place_under_icon(window: &Window, rect: Option<tray_icon::Rect>) {
+    let scale = window.scale_factor();
+    let size = window.outer_size();
+    let monitor = window
+        .current_monitor()
+        .or_else(|| window.primary_monitor());
+    let (mut x, mut y) = if let Some(rect) = rect.filter(|rect| rect.size.width > 0) {
+        (
+            rect.position.x + rect.size.width as f64 / 2.0 - size.width as f64 / 2.0,
+            rect.position.y + rect.size.height as f64 + 6.0 * scale,
+        )
+    } else if let Some(monitor) = monitor.as_ref() {
+        let msize = monitor.size();
+        let mpos = monitor.position();
+        (
+            mpos.x as f64 + msize.width as f64 - size.width as f64 - 12.0 * scale,
+            mpos.y as f64 + 30.0 * scale,
+        )
+    } else {
+        (40.0, 40.0)
+    };
+    if let Some(monitor) = monitor {
+        let msize = monitor.size();
+        let mpos = monitor.position();
+        let min_x = mpos.x as f64 + 8.0;
+        let max_x = mpos.x as f64 + msize.width as f64 - size.width as f64 - 8.0;
+        x = x.clamp(min_x, max_x.max(min_x));
+        y = y.max(mpos.y as f64 + 26.0 * scale);
+    }
+    window.set_outer_position(tao::dpi::PhysicalPosition::new(x, y));
 }
 
 pub fn show_window(window: &Window) {
