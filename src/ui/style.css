@@ -685,6 +685,24 @@ textarea {
   min-width: 0;
   flex: 1;
 }
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+label.check input {
+  width: auto;
+}
+#notionBox {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#notionHelp {
+  margin-bottom: 14px;
+  color: var(--dim);
+  font-size: 12px;
+}
 .actions {
   margin-top: 6px;
 }

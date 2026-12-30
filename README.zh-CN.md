@@ -90,6 +90,7 @@ cargo build --release --locked
 - 总量等于输入加输出。点击总用量查看缓存与推理统计。Cursor 提供当前账期的累计量，无法还原为每天的真实消耗。
 - 点击窗口底部查看各来源同步结果。未配置的来源会跳过，接口失败时仍可查看历史记录。
 - 从「记一笔」手动录入，或选择「导入 CSV」粘贴含表头的数据。格式错误会整批退回。日期、套餐、模型和数据行序号相同会更新之前导入的记录。示例为 `date,plan,model,input_tokens,output_tokens`，套餐 ID 可在导入页查看。
+- 可选：打开齿轮设置，勾选「启用 Notion 用量记录」，粘贴你自己的 Notion Integration Token，并填写目标页面或数据库 ID。每次用量同步完成后，程序会把平台、时间、来源、模型、Token 合计和已有额度写入该目标。Token 与其他密钥一样保存在本机。请先把目标分享给你的 Integration。未配置时，同步行为与现在相同。
 
 以下 CSV 为虚构示例。使用「查看套餐 ID」选择对应的套餐，避免重复导入客户端已记录的调用。
 
@@ -152,6 +153,7 @@ macOS 默认使用 `~/Library/Application Support/AIPlanMonitor`。Windows 默�
 - `WebView`：Windows 上的 WebView2 本地运行数据
 - `GrokWebView` 和 `grok-auto`：独立的 Grok 登录环境和自动刷新开关
 - `secrets.json`：在设置中输入的密钥。Windows 使用用户级 DPAPI 加密。macOS 将新密钥保存在系统钥匙串，此文件只记录相应的引用。旧版明文密钥需重新输入并保存才会加密。
+- `notion.json`：可选的 Notion 记录开关和目标 ID。Token 不写在这个文件里。
 
 本地用量数据库可能包含请求标识、会话文件名、时间、金额和手工备注。请勿在 Issue 或提交中附上数据库、原始会话、密钥文件、登录环境或未经遮盖的账号截图。不同设备的本地记录不会自动合并。
 

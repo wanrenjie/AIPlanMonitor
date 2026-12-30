@@ -81,6 +81,11 @@ enum Request {
     Keys {
         keys: HashMap<String, String>,
     },
+    Notion {
+        enabled: bool,
+        token: String,
+        destination: String,
+    },
 }
 
 // The view cannot supply its own destination.
@@ -122,7 +127,7 @@ fn open_grok() -> bool {
 
 enum Message {
     Request(Request),
-    Done(bool),
+    Done { failed: bool, notion: Option<String> },
     GrokDone(String),
     Tick,
     CancelPortal,
@@ -178,6 +183,10 @@ fn start() -> Result<(), Box<dyn std::error::Error>> {
         .replace(
             "新密钥由 Windows 加密保存在本机",
             "新密钥由 macOS 钥匙串保存在本机",
+        )
+        .replace(
+            "Token 由 Windows 加密保存在本机",
+            "Token 由 macOS 钥匙串保存在本机",
         );
     let first_load = std::cell::Cell::new(true);
     let view = WebViewBuilder::new_with_web_context(&mut context)
@@ -327,10 +336,17 @@ impl App {
                 feedback = "已关闭 X 自动刷新".into();
             }
             Message::DeepSeekDone(result) => feedback = result,
-            Message::Done(failed) => {
+            Message::Done { failed, notion } => {
                 self.syncing = false;
                 if failed {
                     feedback = "部分来源同步失败，请查看同步详情".into();
+                }
+                if let Some(message) = notion {
+                    if feedback.is_empty() {
+                        feedback = message;
+                    } else {
+                        feedback = format!("{feedback} · {message}");
+                    }
                 }
             }
             Message::Request(Request::ConnectGrok) => {
@@ -368,7 +384,10 @@ impl App {
                         let failed = std::panic::catch_unwind(|| run_sync(read_browser))
                             .map(|r| r.iter().any(|s| s.status == "error"))
                             .unwrap_or(true);
-                        let _ = sender.send_event(Message::Done(failed));
+                        let notion = std::panic::catch_unwind(crate::notion::log_after_sync)
+                            .ok()
+                            .flatten();
+                        let _ = sender.send_event(Message::Done { failed, notion });
                     });
                 }
             }
@@ -433,6 +452,19 @@ impl App {
                 }
                 saved = "keys";
             }
+            Message::Request(Request::Notion {
+                enabled,
+                token,
+                destination,
+            }) => {
+                crate::notion::save_settings(enabled, &token, &destination)?;
+                feedback = if enabled {
+                    "Notion 设置已保存".into()
+                } else {
+                    "已关闭 Notion 用量记录".into()
+                };
+                saved = "notion";
+            }
             Message::Request(Request::Quota { plan, quota }) => {
                 let conn = db::connect().map_err(|e| e.to_string())?;
                 feedback = if quota.is_some() {
@@ -451,8 +483,9 @@ impl App {
             }
         }
         if refresh {
-            let data =
+            let mut data =
                 queries::summary(self.prefs.days).map_err(|e| format!("读取用量失败 · {e}"))?;
+            data["notion"] = crate::notion::status();
             send(json!({
                 "data":data, "prefs":self.prefs, "syncing":self.syncing,
                 "message":feedback, "saved":saved,

@@ -424,9 +424,11 @@ function openDialog(name, deepseekOnly = false) {
     $('keysHelp').textContent = deepseekOnly
       ? '输入 DeepSeek 开放平台密钥，保存后立即查询 API 余额。密钥由 Windows 加密保存在本机。'
       : '新密钥由 Windows 加密保存在本机，留空保留原值。';
+    $('notionBox').hidden = deepseekOnly;
     if (deepseekOnly) $('title').textContent = 'DeepSeek · API 余额';
     $('saveKeys').textContent = deepseekOnly ? '保存并查询余额' : '保存密钥';
     fillForms();
+    if (!deepseekOnly) fillNotion();
   }
   if (!$('modal').open) $('modal').showModal();
   $('modal').scrollTop = 0;
@@ -447,7 +449,10 @@ $('manualDeepSeek').onclick = () => {
   $('keys').reset();
   editQuota('deepseek');
 };
-$('modal').onclose = () => $('keys').reset();
+$('modal').onclose = () => {
+  $('keys').reset();
+  $('notion').reset();
+};
 all('form').forEach(
   (form) =>
     (form.onsubmit = (e) => {
@@ -458,6 +463,12 @@ all('form').forEach(
         send('quota', { plan: form.dataset.plan, quota: { unit: values.unit, amount: +values.amount } });
       if (form.id === 'manual') send('manual', { ...values, input: +values.input, output: +values.output });
       if (form.id === 'keys') send('keys', { keys: values });
+      if (form.id === 'notion')
+        send('notion', {
+          enabled: $('notionEnabled').checked,
+          token: values.token || '',
+          destination: values.destination || '',
+        });
       if (form.id === 'import') send('import', values);
     }),
 );
@@ -472,6 +483,12 @@ function fillForms() {
       ? (input.required ? '已保存 · 输入新密钥即可替换' : '已保存 · 留空保留')
       : input.name === 'deepseek' ? '粘贴 sk-… 密钥' : '未设置'),
   );
+}
+function fillNotion() {
+  const notion = data?.notion || {};
+  $('notionEnabled').checked = !!notion.enabled;
+  $('notionDestination').value = notion.destination || '';
+  $('notionToken').placeholder = notion.has_token ? '已保存 · 留空保留' : '粘贴 ntn_… 或 secret_…';
 }
 window.receive = (msg) => {
   if (msg.licenses) {

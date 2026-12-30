@@ -17,6 +17,7 @@
 secrets.json
 auth.json
 view.json
+notion.json
 WebView/
 GrokWebView/
 grok-auto

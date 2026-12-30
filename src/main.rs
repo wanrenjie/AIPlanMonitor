@@ -7,6 +7,7 @@ mod desktop;
 mod http;
 mod vault;
 mod model;
+mod notion;
 mod paths;
 mod queries;
 mod quota;

@@ -63,6 +63,10 @@ Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
 
 To upgrade, quit the app and replace the macOS app or Windows EXE. Your records stay in the [local data directory](#privacy).
 
+### Optional Notion logging
+
+This is off by default. Open the gear icon, enable **Notion usage logging**, paste your own Notion integration token, and enter the destination page or database ID. After each usage sync, the app writes a record with the platform, time, sources, models, token totals and quota numbers it already has. The token is stored with the other keys (Windows DPAPI or the macOS Keychain). Share the destination with your integration first. If Notion is not configured, sync behaves as before.
+
 ## Data sources
 
 On startup and manual sync, the app reads supported local histories and uses existing sign-ins or configured keys to query the corresponding providers. It stores usage metadata locally and does not upload chat transcripts.
@@ -132,7 +136,7 @@ date,plan,model,input_tokens,output_tokens,requests
 
 ## Privacy
 
-On Windows the default data directory is `%LOCALAPPDATA%\AIPlanMonitor`. On macOS it is `~/Library/Application Support/AIPlanMonitor`. The `AIPM_DATA_DIR` environment variable changes this location without disabling client discovery. New keys saved in Settings use Windows DPAPI or the macOS Keychain for the current user. Re-enter legacy plaintext keys to protect them. Keep the database, session logs, WebView profiles, credentials and unredacted account screenshots out of issues and commits.
+On Windows the default data directory is `%LOCALAPPDATA%\AIPlanMonitor`. On macOS it is `~/Library/Application Support/AIPlanMonitor`. The `AIPM_DATA_DIR` environment variable changes this location without disabling client discovery. New keys saved in Settings use Windows DPAPI or the macOS Keychain for the current user. Re-enter legacy plaintext keys to protect them. Optional Notion logging sends only the usage summary to the destination you configure. Keep the database, session logs, WebView profiles, credentials and unredacted account screenshots out of issues and commits.
 
 ## Build from source (optional)
 
