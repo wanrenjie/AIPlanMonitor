@@ -67,8 +67,11 @@ function quotasFor(plan) {
   }
   if (key === 'grok') {
     if (Number.isFinite(snap?.remaining) && snap.reset_day) {
-      // Grok only publishes a UTC date. Retire the old number when that day starts.
-      const expired = new Date().toISOString().slice(0, 10) >= snap.reset_day;
+      // Hide the previous day's cache, but accept readings from the reset day itself.
+      const resetStart = Date.parse(snap.reset_day + 'T00:00:00Z');
+      const now = Date.now();
+      const expired = !Number.isFinite(resetStart) || now >= resetStart + 86400000 ||
+        (now >= resetStart && !(Date.parse(observed) >= resetStart));
       rows.push({
         label: '本周',
         percent: expired ? null : snap.remaining,
@@ -132,7 +135,7 @@ function quotasFor(plan) {
         gemini: '未配置 Antigravity',
         deepseek: '未设置密钥',
         openrouter: '未设置密钥',
-        grok: '登录 X 并同步',
+        grok: grokAuto ? '暂未读到周额度' : '登录 X 并同步',
         codex: '未找到日志',
       }[key];
     else hint = '暂无额度数据';
@@ -199,7 +202,7 @@ function renderBalances() {
           ({ plan, rows }) => !rows.length
             ? `<button class="quotaCard" data-x-action="link" ${waitingForGrok ? 'disabled' : ''}>
               <span class="qTitle">X Super · Grok</span>
-              <span class="quotaLine">${waitingForGrok ? '请保持 Grok 概览页打开' : '登录 X · 每 15 分钟刷新'}</span></button>`
+              <span class="quotaLine">${waitingForGrok ? '请保持 Grok 概览页打开' : grokAuto ? '暂未读到周额度 · 查看 Grok' : '登录 X · 每 15 分钟刷新'}</span></button>`
             : `<button class="quotaCard" data-plan="${esc(plan.id)}">
       <span class="qTitle">${esc(planTitle(plan))}<small>${esc(cardTime(rows[0]))}</small></span>
       ${rows.map(quotaLine).join('')}

@@ -1,6 +1,6 @@
 [package]
 name = "ai-plan-monitor"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Windows desktop monitor for AI subscription quotas, API balances and token usage"
 license-file = "LICENSE"
