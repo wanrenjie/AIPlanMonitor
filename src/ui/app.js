@@ -60,7 +60,7 @@ const names = {
   deepseek: 'DeepSeek',
 };
 const colors = ['#746af1', '#16b79c', '#f29b42', '#4c99ea', '#db6c9f'];
-let prefs = { days: 7, dark: false, pinned: true },
+let prefs = { days: 7, dark: false, pinned: true, showOverview: true },
   data,
   tab = 'model',
   syncing = false;
@@ -85,6 +85,13 @@ function applyPrefs() {
   $('theme').title = prefs.dark ? '切换到浅色模式' : '切换到深色模式';
   $('theme').setAttribute('aria-label', $('theme').title);
   all('[data-days]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.days === prefs.days));
+  const showOverview = !window.AIPM_MACOS || prefs.showOverview !== false;
+  const heading = document.querySelector('.heading');
+  const overview = document.querySelector('.overview');
+  if (heading) heading.hidden = !showOverview;
+  if (overview) overview.hidden = !showOverview;
+  const overviewToggle = $('showOverview');
+  if (overviewToggle) overviewToggle.checked = prefs.showOverview !== false;
 }
 function changePref(key, value) {
   prefs[key] = value;
@@ -92,6 +99,10 @@ function changePref(key, value) {
   send('preferences', { prefs });
 }
 $('theme').onclick = () => changePref('dark', !prefs.dark);
+if (window.AIPM_MACOS && $('overviewSetting')) {
+  $('overviewSetting').hidden = false;
+  $('showOverview').onchange = () => changePref('showOverview', $('showOverview').checked);
+}
 $('pin').onclick = () => changePref('pinned', !prefs.pinned);
 $('sync').onclick = () => {
   $('sync').disabled = true;
