@@ -92,20 +92,78 @@ pub fn load_secrets() -> HashMap<String, String> {
 }
 
 pub fn save_secrets(updates: &HashMap<String, Option<String>>) -> std::io::Result<()> {
-    let mut current = load_secrets();
-    for (key, value) in updates {
-        match value {
-            Some(text) if !text.trim().is_empty() => {
+    save_secrets_at(&secrets_path(), updates)
+}
+
+fn save_secrets_at(
+    path: &std::path::Path,
+    updates: &HashMap<String, Option<String>>,
+) -> std::io::Result<()> {
+    let previous: HashMap<String, String> = match fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)?,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => HashMap::new(),
+        Err(e) => return Err(e),
+    };
+    let mut current = previous.clone();
+    let temp = path.with_extension(format!("tmp-{}", std::process::id()));
+    let result = (|| {
+        for (key, value) in updates {
+            let Some(text) = value else { continue };
+            if text.trim().is_empty() {
+                current.remove(key);
+            } else {
                 current.insert(key.clone(), crate::vault::seal(text.trim())?);
             }
-            Some(_) => {
-                current.remove(key);
-            }
-            None => {}
+        }
+        let bytes = serde_json::to_vec_pretty(&current)?;
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut file = options.open(&temp)?;
+        let write = std::io::Write::write_all(&mut file, &bytes).and_then(|_| file.sync_all());
+        drop(file);
+        let commit = write.and_then(|_| fs::rename(&temp, path));
+        if commit.is_err() {
+            let _ = fs::remove_file(&temp);
+        }
+        commit
+    })();
+    // Keep existing Keychain items until the replacement references are durable.
+    let (retain, discard) = if result.is_ok() {
+        (&current, &previous)
+    } else {
+        (&previous, &current)
+    };
+    for stored in discard.values() {
+        if !retain.values().any(|value| value == stored) {
+            crate::vault::forget(stored);
         }
     }
-    let text = serde_json::to_string_pretty(&current).unwrap_or_else(|_| "{}".into());
-    fs::write(secrets_path(), text)
+    result
+}
+
+#[test]
+fn failed_save_preserves_existing_secret() {
+    let dir = std::env::temp_dir().join(format!("aipm-vault-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("test.json");
+    let temp = path.with_extension(format!("tmp-{}", std::process::id()));
+    let update = |s: &str| HashMap::from([("sample".into(), Some(s.into()))]);
+    save_secrets_at(&path, &update("first")).unwrap();
+    let original = fs::read(&path).unwrap();
+    fs::create_dir(&temp).unwrap();
+    assert!(save_secrets_at(&path, &update("second")).is_err());
+    assert_eq!(fs::read(&path).unwrap(), original);
+    let old: HashMap<String, String> = serde_json::from_slice(&original).unwrap();
+    assert_eq!(crate::vault::open(&old["sample"]).as_deref(), Some("first"));
+    fs::remove_dir(&temp).unwrap();
+    save_secrets_at(&path, &update("")).unwrap();
+    fs::remove_file(path).unwrap();
+    fs::remove_dir(dir).unwrap();
 }
 
 pub fn secret_status() -> Value {

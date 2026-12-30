@@ -1,0 +1,33 @@
+name: macOS universal build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'cursor/macos-support-6b7b', 'build/macos-*']
+    paths: ['src/**', 'assets/**', 'Cargo.*', 'build.rs', 'scripts/package-macos.sh', '.github/workflows/macos.yml', 'THIRD-PARTY-NOTICES.txt']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Run native tests
+        run: cargo test --locked
+      - name: Build and verify the universal app
+        run: bash scripts/package-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AIPlanMonitor-macOS-universal
+          path: target/macos/AIPlanMonitor-macOS-universal.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

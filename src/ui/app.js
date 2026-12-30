@@ -105,14 +105,14 @@ all('[data-days]').forEach(
       changePref('days', +b.dataset.days);
     }),
 );
-let waitingForGrok = false, grokAuto = false, grokRetry = false, grokLinking = false;
+let waitingForGrok = false, grokAuto = false, grokRetry = false, grokLinking = false, grokBrowser = false;
 function accountLinks(detail = false) {
   const label = grokLinking ? '返回 Grok 窗口' : grokRetry ? '检查 X 同步' : grokAuto ? 'X 自动刷新 · 15 分钟' : '开启 X 自动刷新';
   const action = grokAuto && !grokRetry && !grokLinking && !detail ? 'manage' : 'link';
   return '<span class="accountLinks">' +
     '<button type="button" class="soft" data-x-action="' + action + '">' + (detail && grokAuto ? '查看 Grok 页面' : label) + '</button>' +
     (detail && grokAuto ? '<button type="button" data-x-action="off">关闭自动刷新</button>' : '') +
-    (detail && !grokAuto ? '<button type="button" data-grok ' + (waitingForGrok ? 'disabled' : '') + '>浏览器单次更新 ' + icon('external') + '</button>' : '') +
+    (detail && grokBrowser && !grokAuto ? '<button type="button" data-grok ' + (waitingForGrok ? 'disabled' : '') + '>浏览器单次更新 ' + icon('external') + '</button>' : '') +
     '</span>';
 }
 document.addEventListener('click', (event) => {
@@ -510,6 +510,7 @@ window.receive = (msg) => {
   }
   prefs = msg.prefs;
   grokAuto = msg.grokAuto;
+  grokBrowser = msg.grokBrowser;
   grokRetry = msg.grokRetry;
   grokLinking = msg.grokLinking;
   data = msg.data;

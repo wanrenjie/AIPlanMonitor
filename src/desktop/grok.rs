@@ -7,9 +7,10 @@ use std::time::{Duration, Instant};
 use tao::{
     dpi::LogicalSize,
     event_loop::{EventLoopProxy, EventLoopWindowTarget},
-    platform::windows::{WindowBuilderExtWindows, WindowExtWindows},
     window::{Window, WindowBuilder},
 };
+#[cfg(windows)]
+use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
 use wry::{WebContext, WebView, WebViewBuilder};
 
 const INTERVAL: Duration = Duration::from_secs(15 * 60);
@@ -96,11 +97,14 @@ impl Background {
         let builder = WindowBuilder::new();
         // An owned login window stays above a pinned monitor. A background
         // refresh has no owner and never changes focus or taskbar order.
+        #[cfg(windows)]
         let builder = if visible {
             builder.with_owner_window(owner.hwnd())
         } else {
             builder
         };
+        #[cfg(not(windows))]
+        let _ = owner;
         let window = builder
             .with_title("Grok · 登录后自动同步 | AI Plan Monitor")
             .with_inner_size(LogicalSize::new(970, 760))
@@ -118,7 +122,7 @@ impl Background {
             .with_navigation_handler(|url| trusted(&url))
             .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
             .build(&window)
-            .map_err(|_| "无法加载 Grok，请检查 WebView2")?;
+            .map_err(|_| "无法加载 Grok，请检查系统网页组件")?;
         self.portal = Some(Portal {
             view,
             window,
@@ -160,16 +164,19 @@ impl Background {
 mod tests {
     use super::*;
     #[test]
-    #[ignore = "requires a Windows desktop and WebView2"]
+    #[ignore = "requires a desktop webview"]
     fn hidden_dashboard_fixture() {
         use tao::{
             event::Event,
             event_loop::{ControlFlow, EventLoopBuilder},
-            platform::{run_return::EventLoopExtRunReturn, windows::EventLoopBuilderExtWindows},
+            platform::run_return::EventLoopExtRunReturn,
         };
-        let mut events = EventLoopBuilder::<String>::with_user_event()
-            .with_any_thread(true)
-            .build();
+        #[cfg(windows)]
+        use tao::platform::windows::EventLoopBuilderExtWindows;
+        let mut builder = EventLoopBuilder::<String>::with_user_event();
+        #[cfg(windows)]
+        let builder = builder.with_any_thread(true);
+        let mut events = builder.build();
         let sender = events.create_proxy();
         let window = WindowBuilder::new()
             .with_visible(false)

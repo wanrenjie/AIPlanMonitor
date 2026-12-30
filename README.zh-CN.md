@@ -2,9 +2,9 @@
 
 # AI Plan Monitor
 
-一个 Windows 桌面小工具，把 AI 套餐剩余额度、API 余额和本机 Token 用量放在同一个窗口。点击额度卡片查看来源和重置时间，点击图表、模型或客户端查看对应的用量明细。
+一款适用于 macOS 和 Windows 的桌面应用，把 AI 套餐剩余额度、API 余额和本机 Token 用量放在同一个窗口。点击额度卡片查看来源和重置时间，点击图表、模型或客户端查看对应的用量明细。
 
-**[下载 Windows x64 单文件版](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)** · [English user guide](README.md) · [版本与校验值](https://github.com/wanrenjie/AIPlanMonitor/releases/latest) · [MITNC-1.0](LICENSE)
+**[下载 Windows x64 单文件版](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)** · **[下载 macOS 通用版](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg)** · [English user guide](README.md) · [版本与校验值](https://github.com/wanrenjie/AIPlanMonitor/releases/latest) · [MITNC-1.0](LICENSE)
 
 | 想查看什么 | 在哪里看 |
 | --- | --- |
@@ -15,7 +15,15 @@
 
 **首次启动前**请了解程序会自动读取受支持客户端的本地用量记录，并使用本机已有的登录状态或配置向对应平台查询额度。详情见下方的数据来源表。界面使用简体中文，统计日期按 UTC+8 计算。
 
-## 直接运行 EXE
+## 安装 macOS 版
+
+1. 下载 [macOS 通用版 DMG](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg)，适用于 macOS 13 及以上版本的 Apple Silicon 和 Intel Mac。
+2. 在下载目录运行 `shasum -a 256 AIPlanMonitor-macOS-universal.dmg`，与发布页的 `SHA256SUMS.txt` 核对。
+3. 打开 DMG，将 **AI Plan Monitor** 拖入「应用程序」，再从「应用程序」启动。更新前先退出旧版。
+
+此版本使用临时签名，未经 Apple 公证，首次运行可能被 macOS 拦截。如果无法核实下载来源或单位要求安装经过公证的应用，请勿运行。
+
+## 直接运行 Windows EXE
 
 1. 在 Windows 10 或 11 的 x64 电脑上下载 [AIPlanMonitor.exe](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor.exe)，放到日常使用的文件夹。无需安装 Rust、Visual Studio 或 Node.js。
 2. 双击程序，等待底部出现「上次同步」。点右上角 **?** 打开离线使用说明，可切换中文与 English。主界面使用简体中文。
@@ -35,6 +43,8 @@ Get-FileHash .\AIPlanMonitor.exe -Algorithm SHA256
 3. 确保 Windows 已安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。下载本仓库的 ZIP 并解压，双击 `Setup.cmd` 编译。界面打包在可执行文件内，无需安装 Node.js。
 4. 双击 `Start.cmd` 打开桌面窗口。窗口默认置顶，可取消「置顶」。
 5. 如需桌面快捷方式，请右键单击 `target\release\ai-plan-monitor.exe`，选择「发送到 → 桌面快捷方式」。应用图标已嵌入程序。
+
+在 macOS 上从源码编译时，先安装 Rust 和 Xcode Command Line Tools，然后运行 `./Setup.command` 和 `./Start.command`。窗口使用系统自带的 WebKit。读取已经打开的 Chrome 或 Edge 里的 Grok 页面目前只在 Windows 上可用；macOS 请用应用内的 Grok 登录窗口。
 
 也可以在 PowerShell 中运行以下命令。
 
@@ -70,7 +80,7 @@ date,plan,model,input_tokens,output_tokens,requests
 - 智谱国内站 GLM Coding Plan 使用 OpenCode 已配置的 zhipuai-coding-plan 查询[官方额度接口](https://github.com/zai-org/ZCode/blob/main/docs/coding-plan-quota-remaining-api.md)。只向 open.bigmodel.cn 查询，不复制保存密钥。
 - Gemini 额度调用本机 Antigravity CLI 的 agy usage --json，只取 Gemini 模型组。GLM 和 Gemini 的 Token 明细来自本地客户端的记录。
 - X Super 在首页点「开启 X 自动刷新」，在独立的 Grok 窗口选择 Login with X，完成验证并等待 [Grok 控制台](https://grok.com/dashboard) 加载。首次读取成功后窗口自动关闭。Monitor 运行时每 15 分钟在后台加载一次概览，启动和点击「同步」也会刷新。无需在 Chrome 中保持页面打开。
-- 独立窗口由 WebView2 保存登录状态。Monitor 不复制浏览器 Cookie。点击 X Super 卡片可查看 Grok 页面或关闭自动刷新。关闭后保留登录状态，仍可选择「浏览器单次更新」从 Chrome 或 Edge 的当前标签页读取额度。
+- Windows 使用 WebView2，macOS 使用系统 WebKit 保存登录状态。Monitor 不复制浏览器 Cookie。点击 X Super 卡片可查看 Grok 页面或关闭自动刷新。关闭后保留登录状态，Windows 上仍可选择「浏览器单次更新」从 Chrome 或 Edge 的当前标签页读取额度。
 - Grok 英文概览只标明 UTC 重置日期。进入重置日后，应用会隐藏前一天的旧值，并显示当天重新读取的周额度。看到「检查 X 同步」时，自动刷新仍会继续。点击可查看 Grok 页面，只有页面要求验证时才需要重新登录。
 - DeepSeek 在首页点「DeepSeek 密钥」，粘贴开放平台 API Key，点「保存并查询余额」。只查询 [API 余额](https://api-docs.deepseek.com/api/get-user-balance/)。同一窗口可选择手动登记。Cursor 按接口返回的已用百分比计算剩余，OpenRouter 显示接口余额。
 - 「全部套餐」左侧查看用量，右侧可以登记剩余百分比、金额或 Tokens。手动值不自动扣减。月度预算从每月 1 日起按本机记录估算，仅用于个人预算。自定义值和自动额度分开保存。
@@ -107,13 +117,13 @@ date,plan,model,input_tokens,output_tokens,requests
 
 ## 数据位置
 
-`%LOCALAPPDATA%\AIPlanMonitor`
+macOS 默认使用 `~/Library/Application Support/AIPlanMonitor`。Windows 默认使用 `%LOCALAPPDATA%\AIPlanMonitor`
 
 - `monitor.db`：用量记录
 - `view.json`：界面偏好
-- `WebView`：WebView2 本地运行数据
+- `WebView`：Windows 上的 WebView2 本地运行数据
 - `GrokWebView` 和 `grok-auto`：独立的 Grok 登录环境和自动刷新开关
-- `secrets.json`：在设置中输入的密钥。新保存的密钥使用 Windows 用户级 DPAPI 加密。旧版明文密钥需重新输入并保存才会加密。
+- `secrets.json`：在设置中输入的密钥。Windows 使用用户级 DPAPI 加密。macOS 将新密钥保存在系统钥匙串，此文件只记录相应的引用。旧版明文密钥需重新输入并保存才会加密。
 
 本地用量数据库可能包含请求标识、会话文件名、时间、金额和手工备注。请勿在 Issue 或提交中附上数据库、原始会话、密钥文件、登录环境或未经遮盖的账号截图。不同设备的本地记录不会自动合并。
 

@@ -1,6 +1,7 @@
 use crate::model::SyncOutcome;
 use chrono::{NaiveDate, Utc};
 use serde_json::json;
+#[cfg(windows)]
 use windows::Win32::{
     System::{Com::*, Variant::VARIANT},
     UI::Accessibility::*,
@@ -37,6 +38,7 @@ fn current_week(day: NaiveDate) -> bool {
     (0..=7).contains(&(day - Utc::now().date_naive()).num_days())
 }
 
+#[cfg(windows)]
 unsafe fn value(el: &IUIAutomationElement) -> Option<String> {
     el.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
         .and_then(|p| p.CurrentValue())
@@ -51,6 +53,7 @@ unsafe fn value(el: &IUIAutomationElement) -> Option<String> {
 }
 
 // Limit reads to an active dashboard tab. No browser profile or session access.
+#[cfg(windows)]
 unsafe fn read_window(
     uia: &IUIAutomation,
     window: &IUIAutomationElement,
@@ -88,6 +91,7 @@ unsafe fn read_window(
     current_week(day).then_some((remaining(used)?, day))
 }
 
+#[cfg(windows)]
 unsafe fn read_dashboard() -> Option<(f64, NaiveDate)> {
     let uia: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).ok()?;
     let browser = uia
@@ -127,16 +131,21 @@ pub fn parse_dashboard(raw: &str) -> Option<serde_json::Value> {
 }
 
 pub fn sync_grok() -> SyncOutcome {
-    // SAFETY: COM interfaces stay on this worker and drop before CoUninitialize.
-    let reading = unsafe {
-        if CoInitializeEx(None, COINIT_MULTITHREADED).is_ok() {
-            let result = read_dashboard();
-            CoUninitialize();
-            result
-        } else {
-            None
+    #[cfg(windows)]
+    let reading = {
+        // SAFETY: COM interfaces stay on this worker and drop before CoUninitialize.
+        unsafe {
+            if CoInitializeEx(None, COINIT_MULTITHREADED).is_ok() {
+                let result = read_dashboard();
+                CoUninitialize();
+                result
+            } else {
+                None
+            }
         }
     };
+    #[cfg(not(windows))]
+    let reading: Option<(f64, NaiveDate)> = None;
     match reading {
         Some((left, day)) => SyncOutcome {
             events: vec![],
@@ -146,9 +155,12 @@ pub fn sync_grok() -> SyncOutcome {
         None => SyncOutcome {
             events: vec![],
             snapshot: None,
-            message:
+            message: if cfg!(windows) {
                 "未读取到本周额度。请在 Chrome 或 Edge 保持 Grok 英文概览页打开，再点「同步」。"
-                    .into(),
+                    .into()
+            } else {
+                "未读取到本周额度。请在应用内打开 Grok 登录窗口完成同步。".into()
+            },
         },
     }
 }
