@@ -32,6 +32,12 @@ fn remaining(used: f64) -> Option<f64> {
     (0.0..=100.0).contains(&used).then_some(100.0 - used)
 }
 
+fn current_week(day: NaiveDate) -> bool {
+    // Grok gives a UTC date without a time. The live meter can still refer
+    // to the current period during that date, until the dashboard rolls over.
+    (0..=7).contains(&(day - Utc::now().date_naive()).num_days())
+}
+
 #[cfg(windows)]
 unsafe fn value(el: &IUIAutomationElement) -> Option<String> {
     el.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
@@ -82,8 +88,7 @@ unsafe fn read_window(
         .ok()?;
     let day = (0..labels.Length().ok()?)
         .find_map(|i| reset_day(&labels.GetElement(i).ok()?.CurrentName().ok()?.to_string()))?;
-    let days = (day - Utc::now().date_naive()).num_days();
-    (1..=7).contains(&days).then_some((remaining(used)?, day))
+    current_week(day).then_some((remaining(used)?, day))
 }
 
 #[cfg(windows)]
@@ -119,8 +124,7 @@ unsafe fn read_dashboard() -> Option<(f64, NaiveDate)> {
 pub fn parse_dashboard(raw: &str) -> Option<serde_json::Value> {
     let (used, reset): (f64, String) = serde_json::from_str(raw).ok()?;
     let day = reset_day(&reset)?;
-    let days = (day - Utc::now().date_naive()).num_days();
-    if !(1..=7).contains(&days) {
+    if !current_week(day) {
         return None;
     }
     Some(json!({"remaining":remaining(used)?, "reset_day":day.to_string(), "automatic":true}))
@@ -182,8 +186,9 @@ mod tests {
             82.75
         );
         assert_eq!(parse_dashboard(&payload(1, 100.)).unwrap()["remaining"], 0.);
+        assert_eq!(parse_dashboard(&payload(0, 25.)).unwrap()["remaining"], 75.);
         for invalid in [
-            payload(0, 1.),
+            payload(-1, 1.),
             payload(8, 2.),
             payload(1, 101.),
             "null".into(),

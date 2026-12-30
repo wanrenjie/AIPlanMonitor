@@ -294,7 +294,7 @@ impl App {
                 self.grok.retry = true;
                 crate::sync::save_grok(None).map_err(|e| e.to_string())?;
                 if visible {
-                    feedback = "登录超时，请重新连接 X".into()
+                    feedback = "读取 Grok 周额度超时，可稍后重试".into()
                 }
             }
             Message::CancelPortal => {
@@ -320,7 +320,7 @@ impl App {
                 if let Some(portal) = &self.grok.portal {
                     portal.window.set_focus();
                 }
-                feedback = "请在 Grok 窗口登录，读取成功后窗口会自动关闭".into();
+                feedback = "正在读取周额度。如果 Grok 提示登录，请在窗口中完成验证。".into();
             }
             Message::Request(Request::DisableGrok) => {
                 self.grok.set_enabled(false)?;

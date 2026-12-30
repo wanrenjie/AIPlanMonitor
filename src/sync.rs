@@ -85,7 +85,7 @@ pub fn save_grok(snapshot: Option<serde_json::Value>) -> rusqlite::Result<()> {
         )?;
         record(&tx, "grok", "ok", "Grok 周额度已自动更新。", 0)?;
     } else {
-        record(&tx, "grok", "skipped", "后台未读到额度，请检查网络或重新登录 X。", 0)?;
+        record(&tx, "grok", "skipped", "暂未读到周额度。可打开 Grok 查看，仅在页面提示登录时验证 X。", 0)?;
     }
     tx.commit()
 }

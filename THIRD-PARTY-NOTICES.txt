@@ -1,4 +1,4 @@
-AI Plan Monitor 0.1.0 | Windows x64
+AI Plan Monitor 0.1.1 | Windows x64
 Third-party licenses and notices
 
 The following notices apply to their respective components. Identical texts are grouped. Build dependencies are included for reference.

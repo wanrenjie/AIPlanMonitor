@@ -37,7 +37,9 @@ On startup and manual sync, the app reads supported local histories and uses exi
 | DeepSeek | API balance using an optional key. |
 | OpenRouter, OpenAI API and Anthropic API | Provider usage with a configured management or admin key. |
 
-For **Grok**, enable automatic refresh, select **Login with X** in the separate window and wait for it to close. Reconnect if the session expires. For **DeepSeek**, open the key dialog, paste your platform API key and select **Save and check balance**. The gear icon opens settings for other providers.
+For **Grok**, enable automatic refresh, select **Login with X** in the separate window and wait for it to close. On the UTC reset date, the app hides the previous day's reading until it can fetch a fresh one. If a refresh times out, the app keeps retrying. Select **检查 X 同步** (Check X sync) to view the dashboard. Sign in again only if Grok asks you to.
+
+For **DeepSeek**, open the key dialog, paste your platform API key and select **Save and check balance**. The gear icon opens settings for other providers.
 
 ## Explore usage
 
@@ -59,7 +61,7 @@ Token totals combine input and output. A model name alone cannot identify the bi
 | Sync / Last sync | 同步 / 上次同步 |
 | Remaining quotas / All plans | 套餐剩余额度 / 全部套餐 |
 | Previous reading / Awaiting refresh | 上次 / 待更新 |
-| Enable X auto-refresh / Reconnect X | 开启 X 自动刷新 / 重新连接 X |
+| Enable X auto-refresh / Check X sync | 开启 X 自动刷新 / 检查 X 同步 |
 | DeepSeek key / Save and check balance | DeepSeek 密钥 / 保存并查询余额 |
 | Today / Last 7 days / Last 30 days / All history | 今天 / 近 7 天 / 近 30 天 / 全部历史 |
 | Models / Sources / Details | 模型 / 来源 / 明细 |
