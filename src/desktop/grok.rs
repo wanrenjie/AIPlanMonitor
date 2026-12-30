@@ -176,12 +176,12 @@ mod tests {
             .with_focused(false)
             .build(&events)
             .unwrap();
-        let tomorrow = chrono::Utc::now().date_naive().succ_opt().unwrap();
+        let today = chrono::Utc::now().date_naive();
         let html = format!(
             r#"<p>Resets {} (UTC)</p>
           <div role="meter" aria-label="Credits" aria-valuenow="80"></div>
           <div role="meter" aria-label="Weekly included usage" aria-valuenow="12.75"></div>"#,
-            tomorrow.format("%e %b %Y")
+            today.format("%e %b %Y")
         );
         let mut context = WebContext::new(Some(std::env::temp_dir().join("aipm-webview-fixture")));
         let view = WebViewBuilder::new_with_web_context(&mut context)

@@ -70,8 +70,8 @@ date,plan,model,input_tokens,output_tokens,requests
 - 智谱国内站 GLM Coding Plan 使用 OpenCode 已配置的 zhipuai-coding-plan 查询[官方额度接口](https://github.com/zai-org/ZCode/blob/main/docs/coding-plan-quota-remaining-api.md)。只向 open.bigmodel.cn 查询，不复制保存密钥。
 - Gemini 额度调用本机 Antigravity CLI 的 agy usage --json，只取 Gemini 模型组。GLM 和 Gemini 的 Token 明细来自本地客户端的记录。
 - X Super 在首页点「开启 X 自动刷新」，在独立的 Grok 窗口选择 Login with X，完成验证并等待 [Grok 控制台](https://grok.com/dashboard) 加载。首次读取成功后窗口自动关闭。Monitor 运行时每 15 分钟在后台加载一次概览，启动和点击「同步」也会刷新。无需在 Chrome 中保持页面打开。
-- 独立窗口由 WebView2 保存登录状态。Monitor 不复制浏览器 Cookie。会话失效时点击「重新连接 X」。点击 X Super 卡片可关闭自动刷新，关闭后保留登录状态，仍可选择「浏览器单次更新」从 Chrome 或 Edge 的当前标签页读取额度。
-- 目前读取英文概览中的 Weekly included usage 和 UTC 重置日期。网页结构、语言或登录验证变化会影响读取。失败时保留上次读数，进入标注的 UTC 重置日后隐藏旧值。
+- 独立窗口由 WebView2 保存登录状态。Monitor 不复制浏览器 Cookie。点击 X Super 卡片可查看 Grok 页面或关闭自动刷新。关闭后保留登录状态，仍可选择「浏览器单次更新」从 Chrome 或 Edge 的当前标签页读取额度。
+- Grok 英文概览只标明 UTC 重置日期。进入重置日后，应用会隐藏前一天的旧值，并显示当天重新读取的周额度。看到「检查 X 同步」时，自动刷新仍会继续。点击可查看 Grok 页面，只有页面要求验证时才需要重新登录。
 - DeepSeek 在首页点「DeepSeek 密钥」，粘贴开放平台 API Key，点「保存并查询余额」。只查询 [API 余额](https://api-docs.deepseek.com/api/get-user-balance/)。同一窗口可选择手动登记。Cursor 按接口返回的已用百分比计算剩余，OpenRouter 显示接口余额。
 - 「全部套餐」左侧查看用量，右侧可以登记剩余百分比、金额或 Tokens。手动值不自动扣减。月度预算从每月 1 日起按本机记录估算，仅用于个人预算。自定义值和自动额度分开保存。
 
