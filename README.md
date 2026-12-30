@@ -10,9 +10,39 @@ Check AI subscription quotas, API balances and token usage in one window on macO
 
 ### macOS 13 or later
 
-Download the [universal DMG](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg) for Apple Silicon or Intel. In the download folder, run `shasum -a 256 AIPlanMonitor-macOS-universal.dmg` and compare the result with `SHA256SUMS.txt` from the release. Open the disk image, drag **AI Plan Monitor** to **Applications**, then launch it from Applications.
+The universal DMG runs on Apple Silicon and Intel Macs. It has an ad hoc signature and has not been notarized by Apple. **If your organization requires notarized apps, stop here.**
 
-The app has an ad hoc signature and is not notarized by Apple. macOS may block it on first launch. If you cannot verify the download or your organization requires a notarized build, do not run it.
+#### 1. Download and verify
+
+Save both files from the [same GitHub release](https://github.com/wanrenjie/AIPlanMonitor/releases/latest) to **Downloads** with their original names. You only need [AIPlanMonitor-macOS-universal.dmg](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/AIPlanMonitor-macOS-universal.dmg) and [SHA256SUMS.txt](https://github.com/wanrenjie/AIPlanMonitor/releases/latest/download/SHA256SUMS.txt).
+
+Open **Terminal** and paste all three lines together. The command checks only the Mac download.
+
+```sh
+cd ~/Downloads && tr -d '\r' < SHA256SUMS.txt |
+  awk '$2 == "AIPlanMonitor-macOS-universal.dmg" {print $1 " *" $2}' |
+  shasum -a 256 -c -
+```
+
+![The two highlighted release files and the expected Terminal result, AIPlanMonitor-macOS-universal.dmg: OK](assets/macos-check.svg)
+
+Continue only if you see **`AIPlanMonitor-macOS-universal.dmg: OK`**. This confirms the file matches the published checksum. It does not establish that the app is safe. For any other result, check the filenames and download both files again.
+
+#### 2. Install and launch
+
+Open the DMG and drag **AI Plan Monitor** to **Applications**. Eject the disk image. Review the [data sources](#data-sources), then open the app from **Applications**. If it opens, skip to [First sync](#first-sync-on-either-platform).
+
+![Illustration of dragging AI Plan Monitor into Applications and the app-specific Open Anyway button under Privacy and Security](assets/macos-install.svg)
+
+#### 3. If Apple cannot verify the app
+
+**Stop if macOS reports malware, damage or tampering.** The steps below apply only to the verification warning, and only if you have verified the file and trust the source.
+
+1. Dismiss the alert and go to **System Settings → Privacy & Security → Security**.
+2. Find **AI Plan Monitor** and select **Open Anyway**. Confirm **Open** if prompted.
+3. The button is available for about an hour after the launch attempt. If it disappears, try opening the app from Applications once more. On a managed Mac, contact your administrator if the option is unavailable.
+
+See [Apple’s guide to opening Mac apps](https://support.apple.com/en-us/102445) and [when Open Anyway is available](https://support.apple.com/guide/mac-help/mh40616/mac).
 
 ### Windows x64
 

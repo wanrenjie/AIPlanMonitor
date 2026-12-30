@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 276" width="960" height="276" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-labelledby="caption">
+<title id="caption">Drag the app to Applications. If blocked, locate AI Plan Monitor under Privacy &amp; Security.</title>
+<rect x="0" y="0" width="960" height="276" rx="19" fill="#eff0fc" stroke="none" stroke-width="1"/>
+<rect x="22" y="26" width="446" height="230" rx="16" fill="#dcdff1" stroke="none" stroke-width="1"/>
+<rect x="22" y="22" width="446" height="230" rx="16" fill="#fff" stroke="#d3d8ea" stroke-width="1"/>
+<circle cx="46" cy="50" r="5.8" fill="#ff645d"/><circle cx="64" cy="50" r="5.8" fill="#ffbd38"/><circle cx="82" cy="50" r="5.8" fill="#38c760"/>
+<text x="251" y="57" font-size="19" font-weight="650" fill="#232742" text-anchor="middle">AI Plan Monitor</text>
+<path d="M22 78h446" stroke="#e9ebf5" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="84" height="84" x="78" y="106">
+  <defs>
+    <linearGradient id="base" x1="0.03" y1="0" x2="0.84" y2="1">
+      <stop stop-color="#ac97ff"/><stop offset=".39" stop-color="#7562fa"/>
+      <stop offset=".76" stop-color="#4d3cdb"/><stop offset="1" stop-color="#29209d"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".24" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".75"/><stop offset=".6" stop-color="#aca2ff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#211776" stop-opacity=".52"/>
+    </linearGradient>
+    <linearGradient id="bar" x2=".32" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".7" stop-color="#f5f7ff"/><stop offset="1" stop-color="#ccd6ff"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#b5fffb"/><stop offset="1" stop-color="#37efcf"/>
+    </linearGradient>
+    <path id="shape" d="M128 6C186 6 210 6 230 26S250 70 250 128 250 210 230 230 186 250 128 250 46 250 26 230 6 186 6 128 6 46 26 26 70 6 128 6Z"/>
+    <clipPath id="inside"><use xlink:href="#shape"/></clipPath>
+    <g id="bars">
+      <rect x="51" y="114" width="38" height="83" rx="19"/>
+      <rect x="106" y="59" width="38" height="138" rx="19"/>
+      <rect x="161" y="101" width="38" height="96" rx="19"/>
+    </g>
+  </defs>
+  <use xlink:href="#shape" fill="url(#base)"/>
+  <g clip-path="url(#inside)">
+    <path d="M-24 241C48 114 174 206 272 55V295H-24Z" fill="#2616af" opacity=".25"/>
+    <path d="M-5 183C70 61 122 148 262 0H-5Z" fill="#fff" opacity=".08"/>
+    <path d="M12 245C90 148 212 220 272 118V264H12Z" fill="#858dff" opacity=".19"/>
+  </g>
+  <use xlink:href="#shape" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <use xlink:href="#bars" transform="translate(0 7)" fill="#281793" opacity=".38"/>
+  <use xlink:href="#bars" fill="url(#bar)"/>
+  <path fill="url(#mint)" d="M188 37Q190 31 192 37C197 54 201 58 218 63Q224 65 218 67C201 72 197 76 192 93Q190 99 188 93C183 76 179 72 162 67Q156 65 162 63C179 58 183 54 188 37Z"/>
+</svg>
+<path d="M214 149h58m-15 -14 15 14-15 14" stroke="#6551d8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<defs><linearGradient id="folder" x2="0" y2="1"><stop stop-color="#86dbff"/><stop offset="1" stop-color="#3d9ef3"/></linearGradient></defs>
+<g transform="translate(315 113)">
+  <path d="M0 11Q0 3 8 3H34L44 12H96Q104 12 104 20V67Q104 76 96 76H8Q0 76 0 67Z" fill="#328cdc"/>
+  <rect x="3" y="17" width="98" height="47" rx="6" fill="#d8f3ff"/>
+  <rect y="20" width="104" height="56" rx="7" fill="url(#folder)"/>
+  <g stroke="#1268bb" fill="none" stroke-width="5.2" stroke-linecap="round"><path d="M49 32l19 32M55 32 36 64M33 55h38"/></g>
+</g>
+<text x="120" y="222" font-size="18" font-weight="600" fill="#282a4a" text-anchor="middle">AI Plan Monitor</text>
+<text x="367" y="222" font-size="18" font-weight="600" fill="#282a4a" text-anchor="middle">Applications</text>
+<rect x="492" y="26" width="446" height="230" rx="16" fill="#dcdff1" stroke="none" stroke-width="1"/>
+<rect x="492" y="22" width="446" height="230" rx="16" fill="#fff" stroke="#d3d8ea" stroke-width="1"/>
+<circle cx="516" cy="50" r="5.8" fill="#ff645d"/><circle cx="534" cy="50" r="5.8" fill="#ffbd38"/><circle cx="552" cy="50" r="5.8" fill="#38c760"/>
+<text x="721" y="57" font-size="19" font-weight="650" fill="#232742" text-anchor="middle">Privacy &amp; Security</text>
+<path d="M492 78h446" stroke="#e9ebf5" stroke-width="1.6"/>
+<text x="514" y="112" font-size="18" font-weight="650" fill="#202343" text-anchor="start">Security</text>
+<rect x="512" y="128" width="406" height="99" rx="12" fill="#f6f7fc" stroke="#e2e5f0" stroke-width="1"/>
+<text x="531" y="164" font-size="18" font-weight="650" fill="#202343" text-anchor="start">AI Plan Monitor</text>
+<text x="531" y="196" font-size="16" font-weight="500" fill="#4b5473" text-anchor="start">If blocked on first launch</text>
+<rect x="743" y="153" width="161" height="49" rx="13" fill="none" stroke="#6855df" stroke-width="3"/>
+<rect x="749" y="159" width="149" height="37" rx="9" fill="#e3e1f9" stroke="none" stroke-width="1"/>
+<text x="823" y="184" font-size="18" font-weight="650" fill="#30236e" text-anchor="middle">Open Anyway</text>
+</svg>

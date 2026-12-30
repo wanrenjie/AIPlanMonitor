@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 186" width="960" height="186" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-labelledby="caption">
+<title id="caption">Release files and expected SHA-256 check result</title>
+<rect x="0" y="0" width="960" height="186" rx="19" fill="#eff0fc" stroke="none" stroke-width="1"/>
+<rect x="18" y="18" width="400" height="150" rx="15" fill="white" stroke="#d4d9ee" stroke-width="1"/>
+<text x="40" y="54" font-size="20" font-weight="700" fill="#202343" text-anchor="start">GitHub Releases</text>
+<text x="393" y="54" font-size="17" font-weight="550" fill="#565c7d" text-anchor="end">Assets</text>
+<rect x="34" y="70" width="368" height="38" rx="8" fill="#f1efff" stroke="none" stroke-width="1"/>
+<rect x="34" y="114" width="368" height="38" rx="8" fill="#f1efff" stroke="none" stroke-width="1"/>
+<g transform="translate(55 89)"><circle r="11" fill="#007961"/><path d="M-5 0l3.5 3.5L5 -4" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><text x="78" y="95" font-size="16" font-family="Menlo, Consolas, monospace" font-weight="600" fill="#4632af" text-anchor="start">AIPlanMonitor-macOS-universal.dmg</text>
+<g transform="translate(55 133)"><circle r="11" fill="#007961"/><path d="M-5 0l3.5 3.5L5 -4" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><text x="78" y="139" font-size="16" font-family="Menlo, Consolas, monospace" font-weight="600" fill="#4632af" text-anchor="start">SHA256SUMS.txt</text>
+<path d="M434 93h58m-15 -14 15 14-15 14" stroke="#6551d8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="508" y="18" width="434" height="150" rx="15" fill="#20213c" stroke="none" stroke-width="1"/>
+<circle cx="533" cy="44" r="5.8" fill="#ff645d"/><circle cx="551" cy="44" r="5.8" fill="#ffbd38"/><circle cx="569" cy="44" r="5.8" fill="#38c760"/>
+<text x="726" y="51" font-size="18" font-weight="600" fill="#f0efff" text-anchor="middle">Terminal</text>
+<text x="532" y="101" font-size="18" font-weight="500" fill="#f8f9ff" text-anchor="start" font-family="Menlo, Consolas, monospace">AIPlanMonitor-macOS-universal.dmg:</text>
+<rect x="891" y="78" width="39" height="31" rx="7" fill="#72efcc" stroke="none" stroke-width="1"/>
+<text x="910" y="100" font-size="18" font-weight="700" fill="#073b35" text-anchor="middle" font-family="Menlo, Consolas, monospace">OK</text>
+<path d="M532 127l6 6-6 6" stroke="#7fe1c5" stroke-width="2.4" fill="none"/>
+<rect x="549" y="123" width="10" height="19" rx="1" fill="#989cbd" stroke="none" stroke-width="1"/>
+</svg>
